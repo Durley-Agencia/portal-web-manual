@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Manual Técnico Portal Web FNA · Agencia Nacional Digital</title>
+<meta name="description" content="Manual técnico del Portal Web FNA: arquitectura, módulos funcionales, integraciones, configuración y despliegue del sistema Next.js + Strapi." />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#003189" />
+
+<link rel="icon" type="image/x-icon" href="favicon.ico?v=1" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/and-favicon-32.png?v=1" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/images/and-favicon-180.png?v=1" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/images/and-favicon-512.png?v=1" />
+
+<meta property="og:title" content="Manual Técnico Portal Web FNA" />
+<meta property="og:description" content="Arquitectura, módulos, integraciones y despliegue del Portal Web FNA (Next.js + Strapi)." />
+<meta property="og:image" content="/assets/images/og-cover.png" />
+<meta property="og:type" content="website" />
+
+<link rel="preload" href="assets/fonts/nunito-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/tokens-and.css" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<a href="#contenido" class="skip-link">Saltar al contenido</a>
+<div id="progress-bar"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#inicio" class="brand" aria-label="Agencia Nacional Digital (AND)">
+      <img src="assets/images/and-favicon.png" alt="Agencia Nacional Digital (AND)" />
+    </a>
+    <span class="context-tag">Manual técnico · Portal Web</span>
+    <button class="search-btn" id="open-search" aria-haspopup="dialog">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="search-btn-text">Buscar temas</span> <kbd>/</kbd>
+    </button>
+  </div>
+  <div class="and-stripe"></div>
+</header>
+
+<nav class="side-rail" aria-label="Navegación rápida de secciones" id="side-rail">
+  <ul></ul>
+</nav>
+
+<main id="contenido">
+
+<section class="doc-section" id="inicio">
+  <div class="container">
+    <p class="section-eyebrow reveal">Manual técnico</p>
+    <h1 class="reveal">Portal Web FNA</h1>
+    <p class="lede reveal">El Portal Web FNA es el sistema de información web institucional del Fondo Nacional del Ahorro (FNA) de Colombia. Constituye la reconstrucción completa del sitio web público fna.gov.co, desarrollado con tecnologías modernas de renderizado del lado del servidor (SSR) y gestión de contenido headless.</p>
+
+    <p class="reveal">El sistema está compuesto por dos aplicaciones principales:</p>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Aplicación</th><th>Tecnología</th><th>Repositorio</th><th>Propósito</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Aplicación">Frontend (fnaCustomerPortal)</td><td data-label="Tecnología">Next.js 16 + React 19 + TypeScript</td><td data-label="Repositorio"><code>fnaCustomerPortal</code></td><td data-label="Propósito">Sitio web público con renderizado SSR/ISR</td></tr>
+          <tr><td data-label="Aplicación">Backend CMS (fnaCustomerPortalBackOffice)</td><td data-label="Tecnología">Strapi v5.32.0 + TypeScript</td><td data-label="Repositorio"><code>fnaCustomerPortalBackOffice</code></td><td data-label="Propósito">Sistema de gestión de contenido headless</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reveal">Evidencia: <code>fnaCustomerPortal/package.json</code> (name: fnaCustomerPortal), <code>fnaCustomerPortalBackOffice/package.json</code> (name: fnaCustomerPortalBackOffice).</p>
+
+    <h3>Contexto organizacional</h3>
+    <p>El FNA es una entidad del Estado colombiano adscrita al Ministerio de Vivienda, Ciudad y Territorio. El portal web sirve como canal digital principal para:</p>
+    <div class="card-grid reveal">
+      <div class="card"><h4>Personas naturales</h4><p>Información sobre ahorro voluntario (AVC/AFC), cesantías, crédito hipotecario, crédito educativo y programas especiales.</p></div>
+      <div class="card"><h4>Empresas</h4><p>Reporte de aportes de cesantías, normatividad, clave transaccional.</p></div>
+      <div class="card"><h4>Prensa</h4><p>Boletines, blog, audios institucionales, informes especiales.</p></div>
+      <div class="card"><h4>Ciudadanía general</h4><p>Participación ciudadana, transparencia, atención al ciudadano, PQRS, educación financiera.</p></div>
+    </div>
+    <p>Evidencia: estructura de rutas en <code>fnaCustomerPortal/src/app/[locale]/</code> con módulos <code>personas/</code>, <code>empresas/</code>, <code>prensa/</code>, <code>participa/</code>, <code>atencion-ciudadana/</code>, <code>constructoras/</code>, <code>transparencia/</code>.</p>
+
+    <h3>Equipo y gestión</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Aspecto</th><th>Detalle</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Aspecto">Organización Azure DevOps</td><td data-label="Detalle">technology factory (Agencia Nacional Digital)</td></tr>
+          <tr><td data-label="Aspecto">Proyecto Azure DevOps</td><td data-label="Detalle">5Apps</td></tr>
+          <tr><td data-label="Aspecto">Área del proyecto</td><td data-label="Detalle">Portal Web</td></tr>
+          <tr><td data-label="Aspecto">Product Owner</td><td data-label="Detalle">Jeison Lopez Guzman</td></tr>
+          <tr><td data-label="Aspecto">URL de desarrollo</td><td data-label="Detalle"><code>fnawebdev.agencianacionaldigital.com.co</code></td></tr>
+          <tr><td data-label="Aspecto">Fuente de verdad (legacy)</td><td data-label="Detalle"><code>fna.gov.co</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Documentos de referencia en el repositorio</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Documento</th><th>Ruta</th><th>Contenido</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Documento">Diseño del Seeder HTTP</td><td data-label="Ruta"><code>docs/plans/seeder-design.md</code></td><td data-label="Contenido">Arquitectura del sistema de seed</td></tr>
+          <tr><td data-label="Documento">Setup Docker + PostgreSQL local</td><td data-label="Ruta"><code>docs/setup/setup-docker-postgres.md</code></td><td data-label="Contenido">Configuración de BD local</td></tr>
+          <tr><td data-label="Documento">Auditorías módulo Participa</td><td data-label="Ruta"><code>docs/strapi/auditorías/</code></td><td data-label="Contenido">Hallazgos y cambios realizados</td></tr>
+          <tr><td data-label="Documento">Solución seeds rápidos</td><td data-label="Ruta"><code>docs/strapi/SOLUCION-SEEDS-RAPIDOS.md</code></td><td data-label="Contenido">Optimización de tiempos de seed</td></tr>
+          <tr><td data-label="Documento">Diseños Figma (PNG)</td><td data-label="Ruta"><code>design/Planeacion, Presupuesto e Informes/</code></td><td data-label="Contenido">13 archivos PNG de diseño</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="objetivo-alcance">
+  <div class="container">
+    <p class="section-eyebrow reveal">Secciones 2 y 3</p>
+    <h2 class="reveal">Objetivo y alcance del manual</h2>
+    <p class="reveal">Documentar de manera integral la arquitectura, componentes, módulos funcionales, integraciones, configuración y despliegue del Portal Web FNA, con el fin de proveer una referencia técnico-funcional para los equipos de desarrollo, soporte y operaciones; facilitar la incorporación de nuevos miembros al equipo; documentar las decisiones de arquitectura y patrones de implementación; servir de base para auditorías técnicas y de seguridad; y mantener trazabilidad entre los componentes del sistema y sus responsabilidades.</p>
+    <p class="reveal">El objetivo se deriva del análisis directo del codebase, que evidencia un sistema de ~155 páginas web, ~130 tipos de contenido Strapi, ~350 componentes reutilizables de CMS y ~310 componentes de interfaz React.</p>
+
+    <h3>Componentes dentro del alcance</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Componente</th><th>Tipo</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Componente"><code>fnaCustomerPortal</code></td><td data-label="Tipo">Aplicación Web (Next.js 16)</td><td data-label="Descripción">Frontend SSR/ISR con 155 páginas</td></tr>
+          <tr><td data-label="Componente"><code>fnaCustomerPortalBackOffice</code></td><td data-label="Tipo">CMS Headless (Strapi 5.32)</td><td data-label="Descripción">Backend de gestión de contenido con 130 content types</td></tr>
+          <tr><td data-label="Componente">Plugin audit-trail</td><td data-label="Tipo">Plugin Strapi personalizado</td><td data-label="Descripción">Sistema de auditoría de cambios de contenido</td></tr>
+          <tr><td data-label="Componente">Scripts de seed</td><td data-label="Tipo">Scripts Node.js/TypeScript</td><td data-label="Descripción">Poblado inicial de datos (~200 funciones de seed)</td></tr>
+          <tr><td data-label="Componente">Pipelines CI/CD</td><td data-label="Tipo">Azure Pipelines YAML</td><td data-label="Descripción">Integración y despliegue continuo</td></tr>
+          <tr><td data-label="Componente">Configuración de despliegue</td><td data-label="Tipo">ArgoCD + Docker</td><td data-label="Descripción">Manifiestos de Kubernetes y contenedores</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Brechas identificadas</h3>
+    <div class="card-grid reveal">
+      <div class="card card-out"><h4>Helm Charts / K8s Manifests</h4><p>Solo existen manifiestos ArgoCD (<code>app.yaml</code>); los charts reales están en el repo <code>fna-deployments</code> en Azure DevOps.</p></div>
+      <div class="card card-out"><h4>Documentación de API REST Strapi</h4><p>No existe OpenAPI/Swagger exportado. Se puede generar con el plugin <code>@strapi/plugin-documentation</code>.</p></div>
+      <div class="card card-out"><h4>Pruebas unitarias backend</h4><p>No se encontraron tests en <code>fnaCustomerPortalBackOffice</code>, excluyendo el plugin audit-trail.</p></div>
+      <div class="card card-out"><h4>Variables de entorno de producción</h4><p>Solo existen <code>.env</code> de desarrollo y <code>.env.example</code>; producción usa Azure Key Vault referenciado en el pipeline CD.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="definiciones">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 4</p>
+    <h2 class="reveal">Definiciones</h2>
+
+    <h3>Glosario de términos del dominio</h3>
+    <div class="accordion reveal" id="glossary-domain-accordion"></div>
+
+    <h3>Glosario técnico</h3>
+    <div class="accordion reveal" id="glossary-tech-accordion"></div>
+
+    <h3>Acrónimos de sistemas externos</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Acrónimo</th><th>Sistema</th><th>Rol</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Acrónimo"><code>ACR</code></td><td data-label="Sistema">Azure Container Registry (acrfnadev.azurecr.io)</td><td data-label="Rol">Registro de imágenes Docker</td></tr>
+          <tr><td data-label="Acrónimo"><code>ABS</code></td><td data-label="Sistema">Azure Blob Storage (storagefnadev.blob.core.windows.net)</td><td data-label="Rol">Almacenamiento de archivos multimedia (imágenes, documentos)</td></tr>
+          <tr><td data-label="Acrónimo"><code>ADO</code></td><td data-label="Sistema">Azure DevOps</td><td data-label="Rol">Gestión de código fuente, pipelines CI/CD, work items</td></tr>
+          <tr><td data-label="Acrónimo">SonarQube</td><td data-label="Sistema">Instancia SonarQube</td><td data-label="Rol">Análisis estático de calidad de código</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="arquitectura">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 5</p>
+    <h2 class="reveal">Visión general de la arquitectura</h2>
+    <p class="reveal">El Portal Web FNA sigue una arquitectura Headless CMS + Front End SSR con separación clara entre la gestión de contenido (Strapi) y la presentación (Next.js). La comunicación entre ambos se realiza exclusivamente vía API REST.</p>
+
+    <h3>Componentes principales y responsabilidades</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Componente</th><th>Responsabilidad</th><th>Tecnología</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Componente">Frontend Web</td><td data-label="Responsabilidad">Renderizado SSR/ISR de páginas, SEO, accesibilidad, i18n, interacción del usuario</td><td data-label="Tecnología">Next.js 16, React 19, TypeScript, Tailwind CSS v4</td></tr>
+          <tr><td data-label="Componente">CMS Backend</td><td data-label="Responsabilidad">Gestión de contenido, API REST, autenticación de editores, i18n de contenido, auditoría</td><td data-label="Tecnología">Strapi 5.32.0, TypeScript</td></tr>
+          <tr><td data-label="Componente">Base de datos</td><td data-label="Responsabilidad">Persistencia de contenido y configuración</td><td data-label="Tecnología">PostgreSQL (producción/testing), Docker + PostgreSQL (desarrollo local)</td></tr>
+          <tr><td data-label="Componente">Almacenamiento de medios</td><td data-label="Responsabilidad">Imágenes, documentos PDF, archivos multimedia</td><td data-label="Tecnología">Azure Blob Storage</td></tr>
+          <tr><td data-label="Componente">Registro de contenedores</td><td data-label="Responsabilidad">Almacenamiento de imágenes Docker</td><td data-label="Tecnología">Azure Container Registry</td></tr>
+          <tr><td data-label="Componente">Orquestador</td><td data-label="Responsabilidad">Despliegue y gestión de contenedores</td><td data-label="Tecnología">Kubernetes (Azure) vía ArgoCD</td></tr>
+          <tr><td data-label="Componente">Pipeline CI</td><td data-label="Responsabilidad">Compilación, análisis estático, escaneo de seguridad</td><td data-label="Tecnología">Azure Pipelines</td></tr>
+          <tr><td data-label="Componente">Pipeline CD</td><td data-label="Responsabilidad">Build Docker, push a ACR, despliegue a App Service/K8s</td><td data-label="Tecnología">Azure Pipelines + ArgoCD</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Evidencia: <code>fnaCustomerPortal/package.json</code>, <code>fnaCustomerPortalBackOffice/package.json</code>, <code>config/database.ts</code>, <code>config/plugins.ts</code>, <code>.azure-pipelines/</code>.</p>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/arquitectura-logica-c4.png" data-lightbox-alt="Diagrama de arquitectura lógica C4 del Portal Web FNA" tabindex="0" role="button" aria-label="Ampliar diagrama de arquitectura lógica">
+        <img src="assets/images/diagramas/arquitectura-logica-c4.png" alt="Diagrama C4 de contexto: Ciudadano/Empresa y Editor de Contenido interactuan con Portal GOV.CO, YouTube, Fondo en Línea y Afiliaciones FNA (sistemas externos), y con el sistema Portal Web FNA compuesto por Frontend Next.js, CMS Strapi, PostgreSQL y Azure Blob Storage" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama C4 de contexto · Arquitectura lógica general</figcaption>
+    </figure>
+
+    <h3>Diagrama de componentes del frontend</h3>
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/componentes-frontend.png" data-lightbox-alt="Diagrama de componentes del frontend Next.js" tabindex="0" role="button" aria-label="Ampliar diagrama de componentes del frontend">
+        <img src="assets/images/diagramas/componentes-frontend.png" alt="Diagrama de componentes del frontend: Next.js App Router con Root Layout, locale Layout y 155 páginas con ISR, capa de presentación (220+ domain components, 45 common, 42 UI), capa de datos (80+ queries, 90+ transformers, 60+ types) y capa de soporte (i18n, fallback JSON, validación de entorno con Zod)" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de componentes del frontend Next.js</figcaption>
+    </figure>
+
+    <h3>Diagrama de componentes del backend Strapi</h3>
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/componentes-backend-strapi.png" data-lightbox-alt="Diagrama de componentes del backend Strapi" tabindex="0" role="button" aria-label="Ampliar diagrama de componentes del backend Strapi">
+        <img src="assets/images/diagramas/componentes-backend-strapi.png" alt="Diagrama de componentes del backend: Strapi Core v5.32 con Panel Admin, API REST, autenticación JWT y plugin i18n; plugins personalizados (Audit Trail, Upload Provider Azure, SEO, Deep Populate, Duplicate Button); 130 content types (120 single types, 10 collection types) con 350+ componentes; infraestructura PostgreSQL y Azure Blob Storage" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de componentes del backend Strapi</figcaption>
+    </figure>
+
+    <h3>Principios de arquitectura</h3>
+    <div class="card-grid reveal">
+      <div class="card"><h4>Separación de capas</h4><p>Frontend (presentación) completamente desacoplado del CMS (contenido) vía API REST. Dos repositorios independientes, comunicación vía <code>fetchStrapiSingle()</code>.</p></div>
+      <div class="card"><h4>Modularidad</h4><p>Cada módulo funcional tiene su propia estructura de queries/transformers/types/components. Ej: <code>src/lib/strapi/queries/personas/</code>, <code>src/components/personas/</code>.</p></div>
+      <div class="card"><h4>Resiliencia</h4><p>Patrón fallback: si Strapi falla, se usan archivos JSON estáticos locales. <code>getXxxPageContent()</code> siempre retorna datos, nunca lanza excepciones.</p></div>
+      <div class="card"><h4>Internacionalización</h4><p>Soporte bilingue (es/en) en contenido CMS y UI. <code>next-intl</code>, plugin i18n de Strapi, segmento de ruta <code>[locale]</code>.</p></div>
+      <div class="card"><h4>Seguridad</h4><p>Cabeceras CSP, HSTS, X-Frame-Options DENY, sanitización HTML con DOMPurify, usuario no-root en Docker.</p></div>
+      <div class="card"><h4>Rendimiento</h4><p>ISR con revalidación cada 1 hora, imágenes optimizadas, dynamic imports, Suspense boundaries.</p></div>
+      <div class="card"><h4>Accesibilidad</h4><p>Skip-to-content, escalado de fuentes (6 niveles), alto contraste, soporte de lenguas nativas.</p></div>
+      <div class="card"><h4>Observabilidad</h4><p>Plugin audit-trail para cambios de contenido, logger en frontend, SonarQube en CI.</p></div>
+      <div class="card"><h4>Design Tokens</h4><p>Sistema de tokens CSS basado en Material Design 3, nunca colores hardcodeados. <code>src/styles/globals.css</code>.</p></div>
+      <div class="card"><h4>Tipo seguro</h4><p>TypeScript estricto en todo el stack, validación de variables de entorno con Zod. <code>tsconfig.json</code> strict mode.</p></div>
+    </div>
+
+    <h3>Canales</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Canal</th><th>Tipo</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Canal">Portal Web</td><td data-label="Tipo">Web responsive (desktop + mobile)</td><td data-label="Descripción">Canal principal. 155 páginas con SSR/ISR</td></tr>
+          <tr><td data-label="Canal">Panel Admin Strapi</td><td data-label="Tipo">Web (admin)</td><td data-label="Descripción">Canal de gestión de contenido para editores</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Nota:</strong> las aplicaciones móviles del FNA (FNA Móvil Agil, Afiliación Digital) son sistemas externos enlazados desde el portal pero no forman parte de este codebase.</p>
+
+    <h3>Servicios transversales</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Servicio</th><th>Implementación</th><th>Propósito</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Servicio">Autenticación CMS</td><td data-label="Implementación">JWT para editores + API Tokens para frontend</td><td data-label="Propósito">Proteger acceso al panel y API</td></tr>
+          <tr><td data-label="Servicio">Autorización API</td><td data-label="Implementación">Bearer Token en headers de peticiones REST</td><td data-label="Propósito">Controlar acceso a endpoints</td></tr>
+          <tr><td data-label="Servicio">Trazabilidad / Auditoría</td><td data-label="Implementación">Plugin audit-trail personalizado</td><td data-label="Propósito">Registrar cambios de contenido con diff, retención 90 días</td></tr>
+          <tr><td data-label="Servicio">Internacionalización</td><td data-label="Implementación">next-intl (frontend) + Strapi i18n plugin (backend)</td><td data-label="Propósito">Soporte español/inglés</td></tr>
+          <tr><td data-label="Servicio">SEO</td><td data-label="Implementación">Plugin SEO de Strapi + generateMetadata() en Next.js</td><td data-label="Propósito">Metadatos, sitemap, robots.txt</td></tr>
+          <tr><td data-label="Servicio">Observabilidad Frontend</td><td data-label="Implementación">Logger configurable con host de ingestion</td><td data-label="Propósito">Logging centralizado</td></tr>
+          <tr><td data-label="Servicio">Validación de Entorno</td><td data-label="Implementación">@t3-oss/env-nextjs con schemas Zod</td><td data-label="Propósito">Validar variables de entorno en build</td></tr>
+          <tr><td data-label="Servicio">Análisis de Código</td><td data-label="Implementación">SonarQube en pipeline CI</td><td data-label="Propósito">Calidad y deuda técnica</td></tr>
+          <tr><td data-label="Servicio">Escaneo de Seguridad</td><td data-label="Implementación">Trivy (imagen Docker + filesystem + IaC + secretos)</td><td data-label="Propósito">Detección de vulnerabilidades</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Sistemas internos y externos</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Rol</th><th>Tipo de integración</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi CMS</td><td data-label="Rol">Backend de contenido (interno)</td><td data-label="Tipo">API REST con Bearer Token</td></tr>
+          <tr><td data-label="Sistema">Azure Blob Storage</td><td data-label="Rol">Almacenamiento de medios (interno)</td><td data-label="Tipo">HTTPS con SAS Token</td></tr>
+          <tr><td data-label="Sistema">Azure PostgreSQL</td><td data-label="Rol">Base de datos (interna)</td><td data-label="Tipo">TCP con SSL</td></tr>
+          <tr><td data-label="Sistema">YouTube</td><td data-label="Rol">Videos institucionales embebidos (externo)</td><td data-label="Tipo">iframe embed (HTTPS)</td></tr>
+          <tr><td data-label="Sistema">Google Fonts</td><td data-label="Rol">Tipografias web (externo)</td><td data-label="Tipo">CSS import (HTTPS)</td></tr>
+          <tr><td data-label="Sistema">GOV.CO</td><td data-label="Rol">Barra gubernamental obligatoria (externo)</td><td data-label="Tipo">Componente React con datos locales</td></tr>
+          <tr><td data-label="Sistema">Fondo en Línea FNA</td><td data-label="Rol">Plataforma transaccional (externo)</td><td data-label="Tipo">Enlace externo (redirección)</td></tr>
+          <tr><td data-label="Sistema">Afiliaciones FNA</td><td data-label="Rol">Sistema de afiliación digital (externo)</td><td data-label="Tipo">Enlace externo (redirección)</td></tr>
+          <tr><td data-label="Sistema">SonarQube</td><td data-label="Rol">Análisis de calidad (externo CI)</td><td data-label="Tipo">Tarea Azure Pipeline</td></tr>
+          <tr><td data-label="Sistema">Azure Container Registry</td><td data-label="Rol">Registro Docker (interno CI/CD)</td><td data-label="Tipo">Docker push/pull</td></tr>
+          <tr><td data-label="Sistema">Azure App Service</td><td data-label="Rol">Hosting de aplicaciones (interno)</td><td data-label="Tipo">Despliegue vía pipeline CD</td></tr>
+          <tr><td data-label="Sistema">Azure Key Vault</td><td data-label="Rol">Gestión de secretos (interno)</td><td data-label="Tipo">Referenciado en pipeline CD</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="modulo-home">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 6</p>
+    <h2 class="reveal">Módulo Home</h2>
+    <h3>Descripción general</h3>
+    <p><strong>Propósito:</strong> página principal del portal FNA. Presenta un resumen visual de los servicios institucionales mediante carteles, tarjetas de noticias, secciones de crédito hipotecario, eventos y canales de atención. <strong>Actores:</strong> ciudadano (visitante web).</p>
+
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Componente</th><th>Ruta</th><th>Responsabilidad</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Componente">Página Home</td><td data-label="Ruta"><code>src/app/[locale]/page.tsx</code></td><td data-label="Responsabilidad">Entry point, ISR revalidate=3600, Suspense boundary</td></tr>
+          <tr><td data-label="Componente">HomePageContentAsync</td><td data-label="Ruta"><code>src/components/home/home-page-content-async.tsx</code></td><td data-label="Responsabilidad">Server component asincrono, orquesta fetch y renderizado</td></tr>
+          <tr><td data-label="Componente">BannerCarousel</td><td data-label="Ruta"><code>src/components/home/banner-carousel/</code></td><td data-label="Responsabilidad">Carrusel principal con slides de imágenes</td></tr>
+          <tr><td data-label="Componente">GridSection</td><td data-label="Ruta"><code>src/components/home/grid-section/</code></td><td data-label="Responsabilidad">Grilla de accesos rápidos a secciones</td></tr>
+          <tr><td data-label="Componente">MortgageCreditSection</td><td data-label="Ruta"><code>src/components/home/mortgage-credit-section/</code></td><td data-label="Responsabilidad">Tasas de crédito hipotecario</td></tr>
+          <tr><td data-label="Componente">NewsSection</td><td data-label="Ruta"><code>src/components/home/news-section/</code></td><td data-label="Responsabilidad">Últimas noticias (blog articles)</td></tr>
+          <tr><td data-label="Componente">EventsSection</td><td data-label="Ruta"><code>src/components/home/events-section/</code></td><td data-label="Responsabilidad">Eventos próximos</td></tr>
+          <tr><td data-label="Componente">ChannelsSection</td><td data-label="Ruta"><code>src/components/home/channels-section/</code></td><td data-label="Responsabilidad">Canales de atención</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Content Type Strapi: <code>api::home-page.home-page</code> (singleType) &middot; Query: <code>src/lib/strapi/queries/home-page.ts</code> (913 líneas) &middot; Fallback JSON: <code>src/content/home/home-page.json</code>.</p>
+
+    <h3 id="patron-tres-funciones">Flujo funcional</h3>
+    <p>Este es el <strong>patrón estándar de tres funciones</strong> que siguen todas las páginas del portal (se referencia desde el resto de módulos en vez de repetir el diagrama):</p>
+    <ol class="step-list reveal">
+      <li><span class="step-title">1. Usuario solicita /es o /en</span><span class="step-meta">Next.js Router &middot; <code>src/app/[locale]/page.tsx</code></span></li>
+      <li><span class="step-title">2. ISR verifica cache (TTL 3600s)</span><span class="step-meta">Next.js ISR &middot; <code>export const revalidate = 3600</code></span></li>
+      <li><span class="step-title">3. Se establece locale del request</span><span class="step-meta"><code>setRequestLocale(locale)</code> &middot; next-intl/server</span></li>
+      <li><span class="step-title">4. Se genera metadata SEO</span><span class="step-meta"><code>generateMetadata()</code> &rarr; <code>fetchHomePageMetadata(locale)</code></span></li>
+      <li><span class="step-title">5. Suspense renderiza skeleton</span><span class="step-meta"><code>&lt;Suspense fallback={&lt;HomePageContentSkeleton /&gt;}&gt;</code></span></li>
+      <li><span class="step-title">6. Se obtiene contenido del CMS</span><span class="step-meta"><code>getHomePageContent(locale)</code></span></li>
+      <li><span class="step-title">7. Fetcher ejecuta llamada a Strapi</span><span class="step-meta"><code>fetchStrapiSingle()</code> con populate config</span></li>
+      <li><span class="step-title">8. Transformer normaliza la respuesta</span><span class="step-meta">Funciones: <code>transformSlide()</code>, <code>transformGridItem()</code>, etc.</span></li>
+      <li><span class="step-title">9. Si Strapi falla, se usa fallback</span><span class="step-meta"><code>getFallbackContent('home/home-page')</code></span></li>
+      <li><span class="step-title">10. Se renderizan las 7 secciones</span><span class="step-meta"><code>HomePageContentAsync</code> compone secciones</span></li>
+    </ol>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-home.png" data-lightbox-alt="Diagrama de secuencia del flujo del módulo Home" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo del módulo Home">
+        <img src="assets/images/diagramas/flujo-home.png" alt="Diagrama de secuencia: Navegador solicita GET /es al Next.js Server, que verifica cache ISR; si está expirado, hace GET a Strapi API, transforma el contenido, o usa el fallback JSON si Strapi no está disponible, y retorna HTML con hidratación al navegador" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del módulo Home (patrón estándar de 3 funciones)</figcaption>
+    </figure>
+
+    <h3>Configuración y parametrización</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Parámetro</th><th>Donde se define</th><th>Valor</th><th>Impacto</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Parámetro"><code>revalidate</code></td><td data-label="Donde">src/app/[locale]/page.tsx</td><td data-label="Valor">3600 (1 hora)</td><td data-label="Impacto">Frecuencia de regeneración ISR</td></tr>
+          <tr><td data-label="Parámetro">Contenido del carrusel</td><td data-label="Donde">Strapi Admin &gt; Home Page &gt; slides</td><td data-label="Valor">Dinámico (imágenes, textos, CTAs)</td><td data-label="Impacto">Slides del banner principal</td></tr>
+          <tr><td data-label="Parámetro">Contenido de grilla</td><td data-label="Donde">Strapi Admin &gt; Home Page &gt; gridSection</td><td data-label="Valor">Dinámico</td><td data-label="Impacto">Tarjetas de acceso rápido</td></tr>
+          <tr><td data-label="Parámetro">Tasas de crédito</td><td data-label="Donde">Strapi Admin &gt; mortgageCreditSection</td><td data-label="Valor">Dinámico (UVR/Pesos)</td><td data-label="Impacto">Sección de crédito hipotecario</td></tr>
+          <tr><td data-label="Parámetro">Noticias recientes</td><td data-label="Donde">Strapi collection blog-article</td><td data-label="Valor">Dinámico</td><td data-label="Impacto">Sección de noticias</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Protocolo</th><th>Endpoint</th><th>Autenticación</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Obtener contenido Home</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/home-page?locale={locale}&populate[deep]</code></td><td data-label="Auth">Bearer Token (STRAPI_API_TOKEN)</td></tr>
+          <tr><td data-label="Sistema">Azure Blob Storage</td><td data-label="Propósito">Servir imágenes del carrusel</td><td data-label="Protocolo">HTTPS</td><td data-label="Endpoint">storagefnadev.blob.core.windows.net</td><td data-label="Auth">Público (vía URL firmada)</td></tr>
+          <tr><td data-label="Sistema">YouTube</td><td data-label="Propósito">Videos embebidos</td><td data-label="Protocolo">iframe embed</td><td data-label="Endpoint">youtube.com/embed/{videoId}</td><td data-label="Auth">No aplica</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="modulo-personas">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 7</p>
+    <h2 class="reveal">Módulo Personas</h2>
+    <p><strong>Propósito:</strong> módulo principal para personas naturales. Cubre los servicios de ahorro voluntario (AVC/AFC), cesantías, crédito (hipotecario, educativo, Mi Casa Propia), vivienda y programas especiales del FNA. <strong>Actores:</strong> personas naturales afiliadas o potenciales afiliados al FNA. <strong>Páginas:</strong> 40+ organizadas en submódulos.</p>
+
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Submódulo</th><th>Páginas</th><th>Ruta base</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Submódulo">Ahorro</td><td data-label="Páginas">6</td><td data-label="Ruta"><code>/personas/ahorro/</code></td></tr>
+          <tr><td data-label="Submódulo">Cesantías</td><td data-label="Páginas">8+</td><td data-label="Ruta"><code>/personas/cesantias/</code></td></tr>
+          <tr><td data-label="Submódulo">Crédito</td><td data-label="Páginas">4</td><td data-label="Ruta"><code>/personas/credito/</code></td></tr>
+          <tr><td data-label="Submódulo">Vivienda</td><td data-label="Páginas">20+</td><td data-label="Ruta"><code>/personas/vivienda/</code></td></tr>
+          <tr><td data-label="Submódulo">Programas</td><td data-label="Páginas">6</td><td data-label="Ruta"><code>/personas/programas/</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Componentes React: <code>src/components/personas/</code> con subdirectorios ahorro/, afiliación/, cesantías/, crédito/, common/, programas/, retiros/, seguros/, vivienda/ (~90 archivos). Capa de datos: ~30 archivos de queries, ~30 de transformers, ~30 de types en <code>src/lib/strapi/{queries,transformers,types}/personas/</code>, y ~60 archivos de fallback JSON en <code>src/content/personas/</code>.</p>
+
+    <h3>Patrón de tres funciones (aplicado a todas las páginas)</h3>
+    <p>El flujo sigue el mismo <a href="#patron-tres-funciones">patrón estándar</a> descrito en el módulo Home. Cada página implementa tres funciones:</p>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Función</th><th>Responsabilidad</th><th>Retorno</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Función"><code>fetchPersonasAhorroPage(locale)</code></td><td data-label="Responsabilidad">Fetch bajo nivel con populate config</td><td data-label="Retorno"><code>Content | null</code></td></tr>
+          <tr><td data-label="Función"><code>fetchPersonasAhorroPageMetadata(locale)</code></td><td data-label="Responsabilidad">Fetch solo metadata SEO</td><td data-label="Retorno"><code>Metadata | null</code></td></tr>
+          <tr><td data-label="Función"><code>getPersonasAhorroPageContent(locale)</code></td><td data-label="Responsabilidad">Getter público con fallback JSON</td><td data-label="Retorno"><code>Content</code> (nunca falla)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-personas.png" data-lightbox-alt="Diagrama de secuencia del flujo del módulo Personas, ejemplo Ahorro Voluntario" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo del módulo Personas">
+        <img src="assets/images/diagramas/flujo-personas.png" alt="Diagrama de secuencia del flujo del módulo Personas, ejemplo Ahorro Voluntario, siguiendo el mismo patrón de fetch, transformación y fallback que el módulo Home" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del módulo Personas (ejemplo Ahorro Voluntario)</figcaption>
+    </figure>
+
+    <h3>Configuración y parametrización</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Parámetro</th><th>Ubicación</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Parámetro">Revalidación ISR</td><td data-label="Ubicación">Cada page.tsx</td><td data-label="Descripción"><code>revalidate = 3600</code> (1 hora)</td></tr>
+          <tr><td data-label="Parámetro">Tabs de navegación</td><td data-label="Ubicación">Archivos JSON en src/content/</td><td data-label="Descripción">Pestanas de navegación interna del submódulo</td></tr>
+          <tr><td data-label="Parámetro">Productos de crédito</td><td data-label="Ubicación">Collection credito-producto</td><td data-label="Descripción">Productos con pestanas dinámicas (5 tipos de componentes tab)</td></tr>
+          <tr><td data-label="Parámetro">Tasas de interes</td><td data-label="Ubicación">Collection personas-credito-tasas-de-interes-table</td><td data-label="Descripción">Tabla de tasas actualizable desde Strapi</td></tr>
+          <tr><td data-label="Parámetro">Tipos de crédito hipotecario</td><td data-label="Ubicación">Collection con ruta dinámica [type]</td><td data-label="Descripción">Detalle por tipo (UVR, Pesos, etc.)</td></tr>
+          <tr><td data-label="Parámetro">Tipos de retiro de cesantías</td><td data-label="Ubicación">Collection con ruta dinámica [type]</td><td data-label="Descripción">6+ tipos de retiro (vivienda, educación, etc.)</td></tr>
+          <tr><td data-label="Parámetro">Formulario Mi Casa Propia</td><td data-label="Ubicación">Schema Zod en src/schemas/</td><td data-label="Descripción">Validación de formulario de captura de leads</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Protocolo</th><th>Endpoint base</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi API (Single Types)</td><td data-label="Propósito">Contenido de páginas individuales</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/personas-{submodulo}-page</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API (Collections)</td><td data-label="Propósito">Listados y detalles dinámicos</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/personas-cesantias-retiros-details</code>, <code>/api/credito-productos</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API (Forms)</td><td data-label="Propósito">Envío formulario Mi Casa Propia</td><td data-label="Protocolo">REST POST</td><td data-label="Endpoint">Form Submission Token (STRAPI_FORM_SUBMISSION_TOKEN)</td></tr>
+          <tr><td data-label="Sistema">Fondo en Línea</td><td data-label="Propósito">Redirección a plataforma transaccional</td><td data-label="Protocolo">Enlace externo</td><td data-label="Endpoint">URL en constants.ts</td></tr>
+          <tr><td data-label="Sistema">Afiliaciones FNA</td><td data-label="Propósito">Redirección a afiliación digital</td><td data-label="Protocolo">Enlace externo</td><td data-label="Endpoint">URL en AFILIACIONES_URL</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="modulo-empresas">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 8</p>
+    <h2 class="reveal">Módulo Empresas</h2>
+    <p><strong>Propósito:</strong> módulo para empresas del sector público y privado. Cubre reportes de aportes de cesantías, normatividad, estructura de archivos, clave transaccional y servicios empresariales. <strong>Actores:</strong> empleadores del sector público y privado que reportan y pagan cesantías al FNA. <strong>Páginas:</strong> 16.</p>
+
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Submódulo</th><th>Páginas</th><th>Ejemplos de Content Types</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Submódulo">Home Empresas</td><td data-label="Páginas">1</td><td data-label="Content Types"><code>empresas-page</code></td></tr>
+          <tr><td data-label="Submódulo">Sector Privado</td><td data-label="Páginas">3</td><td data-label="Content Types"><code>empresas-sector-privado-page</code>, <code>empresas-sector-privado-reporte-aporte-page</code></td></tr>
+          <tr><td data-label="Submódulo">Sector Público</td><td data-label="Páginas">5</td><td data-label="Content Types"><code>empresas-sector-publico-page</code>, <code>empresas-sector-publico-pago-de-cesantias-page</code></td></tr>
+          <tr><td data-label="Submódulo">Aporte y Reporte</td><td data-label="Páginas">6</td><td data-label="Content Types"><code>empresas-aporte-reporte-operadores-pila-page</code>, <code>empresas-aporte-reporte-planilla-afc-page</code></td></tr>
+          <tr><td data-label="Submódulo">Otros</td><td data-label="Páginas">3</td><td data-label="Content Types"><code>empresas-normatividad-page</code>, <code>empresas-clave-transaccional-page</code>, <code>empresas-estructura-archivos-page</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Componentes React: <code>src/components/empresas/</code> (~80 archivos). Capa de datos: ~16 archivos de queries, ~16 de transformers en <code>src/lib/strapi/{queries,transformers}/empresas/</code>, ~17 de fallback JSON.</p>
+
+    <h3>Flujo funcional</h3>
+    <p>Sigue el mismo patrón de tres funciones. Ejemplo para la página principal:</p>
+    <ol class="step-list reveal">
+      <li><span class="step-title">Entry point</span><span class="step-meta"><code>src/app/[locale]/empresas/page.tsx</code></span></li>
+      <li><span class="step-title">Fetch contenido</span><span class="step-meta"><code>getEmpresasPageContent(locale)</code> en <code>queries/empresas/empresas-page.ts</code></span></li>
+      <li><span class="step-title">Transformar datos</span><span class="step-meta"><code>transformEmpresasPage(data)</code> en <code>transformers/empresas/empresas-page.ts</code></span></li>
+      <li><span class="step-title">Fallback</span><span class="step-meta"><code>src/content/empresas/empresa.json</code></span></li>
+      <li><span class="step-title">Renderizar</span><span class="step-meta"><code>&lt;EmpresasContent content={content} /&gt;</code> en <code>components/empresas/home/empresas-content.tsx</code></span></li>
+    </ol>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-empresas.png" data-lightbox-alt="Diagrama de secuencia del flujo del módulo Empresas" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo del módulo Empresas">
+        <img src="assets/images/diagramas/flujo-empresas.png" alt="Diagrama de secuencia del flujo del módulo Empresas, siguiendo el patrón estándar de fetch, transformación y fallback" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del módulo Empresas</figcaption>
+    </figure>
+
+    <h3>Configuración y parametrización</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Parámetro</th><th>Ubicación</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Parámetro">Tabs de navegación Empresas</td><td data-label="Ubicación">src/content/empresas/empresa.json</td><td data-label="Descripción">Tabs para sector privado/público</td></tr>
+          <tr><td data-label="Parámetro">Operadores PILA</td><td data-label="Ubicación">Strapi empresas-aporte-reporte-operadores-pila-page</td><td data-label="Descripción">Lista de operadores habilitados</td></tr>
+          <tr><td data-label="Parámetro">Estructura de archivos</td><td data-label="Ubicación">Strapi empresas-estructura-archivos-page</td><td data-label="Descripción">Especificación técnica de formatos de archivo</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Protocolo</th><th>Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Contenido de todas las páginas empresariales</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/empresas-{pagina}-page</code></td></tr>
+          <tr><td data-label="Sistema">Fondo en Línea Empresas</td><td data-label="Propósito">Plataforma transaccional empresarial</td><td data-label="Protocolo">Enlace externo</td><td data-label="Endpoint">URL en contenido CMS</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="modulo-prensa">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 9</p>
+    <h2 class="reveal">Módulo Prensa</h2>
+    <p><strong>Propósito:</strong> módulo de comunicaciones y medios del FNA. Incluye boletines de prensa, blog institucional, audios (podcast/entrevistas) e informes especiales. <strong>Actores:</strong> periodistas, ciudadanía general, equipo de comunicaciones FNA. <strong>Páginas:</strong> 7 (algunas con rutas dinámicas).</p>
+
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Página</th><th>Ruta</th><th>Content Type</th><th>Tipo</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Página">Home Prensa</td><td data-label="Ruta"><code>/prensa</code></td><td data-label="Content Type"><code>prensa-page</code></td><td data-label="Tipo">singleType</td></tr>
+          <tr><td data-label="Página">Boletines (listado)</td><td data-label="Ruta"><code>/prensa/boletines</code></td><td data-label="Content Type"><code>prensa-boletines-page</code> + collection <code>boletin</code></td><td data-label="Tipo">singleType + collection</td></tr>
+          <tr><td data-label="Página">Boletin (detalle)</td><td data-label="Ruta"><code>/prensa/boletines/[id]</code></td><td data-label="Content Type"><code>boletin</code></td><td data-label="Tipo">collectionType (slug dinámico)</td></tr>
+          <tr><td data-label="Página">Blog (listado)</td><td data-label="Ruta"><code>/prensa/blog</code></td><td data-label="Content Type"><code>prensa-blog-page</code> + collection <code>blog-article</code></td><td data-label="Tipo">singleType + collection</td></tr>
+          <tr><td data-label="Página">Blog (detalle)</td><td data-label="Ruta"><code>/prensa/blog/[id]</code></td><td data-label="Content Type"><code>blog-article</code></td><td data-label="Tipo">collectionType (slug dinámico)</td></tr>
+          <tr><td data-label="Página">Audios</td><td data-label="Ruta"><code>/prensa/audios</code></td><td data-label="Content Type"><code>prensa-audios-page</code> + collection <code>audio</code></td><td data-label="Tipo">singleType + collection</td></tr>
+          <tr><td data-label="Página">Informes Especiales</td><td data-label="Ruta"><code>/prensa/informes-especiales</code></td><td data-label="Content Type"><code>prensa-informes-especiales-page</code></td><td data-label="Tipo">singleType</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Componentes React: <code>src/components/prensa/</code> (~22 archivos) con boletines/, blog/, audios/, informes-especiales/, common/, home/.</p>
+
+    <h3>Características especiales del módulo</h3>
+    <div class="card-grid reveal">
+      <div class="card"><h4>Rich Text Blocks</h4><p><code>@strapi/blocks-react-renderer</code> con renderers personalizados en <code>src/lib/strapi/blocks-renderer.tsx</code>.</p></div>
+      <div class="card"><h4>Self-relations</h4><p><code>boletin.relatedBoletines</code> (oneToMany a sí mismo). Schema <code>boletin/schema.json</code>.</p></div>
+      <div class="card"><h4>Filtrado y ordenamiento</h4><p>Hooks <code>useBoletinesFilter()</code> y <code>useSortItems()</code>.</p></div>
+      <div class="card"><h4>Cache de colecciones</h4><p>Revalidación de 300s (5 min) para listas, más corta que el resto del portal.</p></div>
+    </div>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-prensa.png" data-lightbox-alt="Diagrama de secuencia del flujo del módulo Prensa, detalle de boletin" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo del módulo Prensa">
+        <img src="assets/images/diagramas/flujo-prensa.png" alt="Diagrama de secuencia del flujo del módulo Prensa, ejemplo detalle de boletin, con rich text blocks y relaciones a boletines relacionados" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del módulo Prensa (detalle de boletin)</figcaption>
+    </figure>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Protocolo</th><th>Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi API (collections)</td><td data-label="Propósito">Listar y obtener boletines, blog, audios</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/boletines</code>, <code>/api/blog-articles</code>, <code>/api/audios</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API (single types)</td><td data-label="Propósito">Páginas de listado con hero y metadata</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/prensa-boletines-page</code>, etc.</td></tr>
+          <tr><td data-label="Sistema">YouTube</td><td data-label="Propósito">Videos en audios e informes</td><td data-label="Protocolo">iframe embed</td><td data-label="Endpoint">youtube.com/embed/{videoId}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="modulo-participa">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 10</p>
+    <h2 class="reveal">Módulo Participa</h2>
+    <p><strong>Propósito:</strong> módulo de participación ciudadana. Permite al FNA cumplir con sus obligaciones de transparencia y participación: rendición de cuentas, control social, encuestas, formulación de políticas públicas y mecanismos de denuncia. <strong>Actores:</strong> ciudadanía general, grupos de control ciudadano, organizaciones sociales. <strong>Páginas:</strong> 13.</p>
+
+    <details class="accordion reveal" style="border:1px solid var(--and-border); border-radius:var(--and-radius); padding:2px;">
+      <summary style="cursor:pointer; padding:12px 16px; font-weight:700; color:var(--and-blue);">Ver las 13 páginas del módulo Participa</summary>
+      <div style="padding:0 16px 16px;">
+        <ul class="plain">
+          <li>Home Participa</li>
+          <li>Rendición de Cuentas</li>
+          <li>Histórico Rendición</li>
+          <li>Control Social</li>
+          <li>Encuesta</li>
+          <li>Consulta Ciudadana</li>
+          <li>Colaboración e Innovación</li>
+          <li>Formulación de Políticas</li>
+          <li>Grupo Control Ciudadano</li>
+          <li>Identificación Diagnóstico</li>
+          <li>Construcción Plan Estratégico</li>
+          <li>Planes y Programas</li>
+          <li>Normatividad</li>
+        </ul>
+      </div>
+    </details>
+
+    <p>Componentes React: <code>src/components/participacion-ciudadana/</code> (~27 archivos). Capa de datos: ~13 archivos de queries y transformers en <code>src/lib/strapi/{queries,transformers}/participa/</code>, 12 archivos de fallback JSON.</p>
+
+    <div class="card-grid reveal">
+      <div class="card"><h4>Auditoría técnica completada</h4><p>Este módulo fue sometido a una auditoría técnica donde se identificaron 19 inconsistencias, de las cuales 11 críticas fueron corregidas (Fase 1 completada el 22 de enero de 2026). Los cambios incluyeron la creación de 4 nuevos componentes Strapi (survey-option, topic-item, denuncia-item, year-item) y la actualización de 5 schemas de páginas de JSON inline a componentes.</p></div>
+    </div>
+
+    <h3>Flujo funcional</h3>
+    <p>Sigue el patrón estándar de tres funciones. La página Home de Participa es la más compleja, con 7 secciones de contenido:</p>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sección</th><th>Componente</th><th>Datos</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sección">Hero</td><td data-label="Componente">hero-section.tsx</td><td data-label="Datos">Título, subtitulo, imagen de fondo</td></tr>
+          <tr><td data-label="Sección">Que es la Participación</td><td data-label="Componente">que-es-participacion-section.tsx</td><td data-label="Datos">Texto descriptivo, opciones</td></tr>
+          <tr><td data-label="Sección">Opciones de Participación</td><td data-label="Componente">opciones-participacion-section.tsx</td><td data-label="Datos">Tarjetas de mecanismos</td></tr>
+          <tr><td data-label="Sección">Calendario de Actividades</td><td data-label="Componente">calendario-actividades-section.tsx</td><td data-label="Datos">Eventos programados</td></tr>
+          <tr><td data-label="Sección">Aspectos Relevantes</td><td data-label="Componente">aspectos-relevantes-section.tsx</td><td data-label="Datos">Información clave</td></tr>
+          <tr><td data-label="Sección">Espacio para Todos</td><td data-label="Componente">espacio-para-todos-section.tsx</td><td data-label="Datos">Inclusión y diversidad</td></tr>
+          <tr><td data-label="Sección">Canales de Comunicación</td><td data-label="Componente">canales-comunicacion-section.tsx</td><td data-label="Datos">Medios de contacto</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-participa.png" data-lightbox-alt="Diagrama de secuencia del flujo del módulo Participa" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo del módulo Participa">
+        <img src="assets/images/diagramas/flujo-participa.png" alt="Diagrama de secuencia del flujo del módulo Participa, con las 7 secciones de la página Home" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del módulo Participa</figcaption>
+    </figure>
+
+    <h3>Configuración y parametrización</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Parámetro</th><th>Ubicación</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Parámetro">Opciones de encuesta</td><td data-label="Ubicación">Componente participa.survey-option</td><td data-label="Descripción">Opciones de respuesta (creado en auditoría Fase 1)</td></tr>
+          <tr><td data-label="Parámetro">Temas de control social</td><td data-label="Ubicación">Componente participa.topic-item</td><td data-label="Descripción">Items temáticos configurables</td></tr>
+          <tr><td data-label="Parámetro">Mecanismos de denuncia</td><td data-label="Ubicación">Componente participa.denuncia-item</td><td data-label="Descripción">Canales y procedimientos de denuncia</td></tr>
+          <tr><td data-label="Parámetro">Años de rendición</td><td data-label="Ubicación">Componente participa.year-item</td><td data-label="Descripción">Años disponibles para consulta histórica</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Protocolo</th><th>Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Contenido de 13 páginas de participación</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/participa-{pagina}-page</code></td></tr>
+          <tr><td data-label="Sistema">YouTube</td><td data-label="Propósito">Videos de rendición de cuentas</td><td data-label="Protocolo">iframe embed</td><td data-label="Endpoint">ID de video en contenido CMS</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="modulo-atencion-ciudadana">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 11</p>
+    <h2 class="reveal">Módulo Atención Ciudadana</h2>
+    <p class="reveal">El módulo Atención Ciudadana es el <strong>más grande del portal</strong>, con 49 páginas, 48 content types en Strapi (43 singleType + 5 collectionType), 42 componentes React, 45 archivos de queries, 42 transformers, 42 archivos de tipos TypeScript, 31 componentes Strapi y 49 archivos JSON de fallback. Gestiona toda la oferta de servicio al ciudadano del FNA: PQRS, canales de atención, condiciones legales, educación financiera, inclusión, trámites y servicios, puntos de atención, preguntas frecuentes, glosario, calendario de actividades, empleo, fondo niños, políticas de cobranza y buscador.</p>
+
+    <div class="metric-grid reveal">
+      <div class="metric"><strong>49</strong><span>Páginas</span></div>
+      <div class="metric"><strong>48</strong><span>Content types</span></div>
+      <div class="metric"><strong>42</strong><span>Componentes React</span></div>
+      <div class="metric"><strong>31</strong><span>Componentes Strapi</span></div>
+    </div>
+
+    <h3>Estructura de submódulos</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Submódulo</th><th>Páginas</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Submódulo">Home Atención Ciudadana</td><td data-label="Páginas">1</td><td data-label="Descripción">Landing principal con navegación a submódulos</td></tr>
+          <tr><td data-label="Submódulo">PQRS</td><td data-label="Páginas">5</td><td data-label="Descripción">Peticiones, quejas, reclamos, sugerencias, denuncias</td></tr>
+          <tr><td data-label="Submódulo">Canales de Atención</td><td data-label="Páginas">10</td><td data-label="Descripción">Afiliación digital, app móvil, call center, asesoría en línea, quioscos, turnos virtuales, clave de servicios, defensor, fondo en línea</td></tr>
+          <tr><td data-label="Submódulo">Condiciones y Políticas</td><td data-label="Páginas">8</td><td data-label="Descripción">Privacidad, uso, fraude (4 subpáginas), tratamiento de datos</td></tr>
+          <tr><td data-label="Submódulo">Educación Financiera</td><td data-label="Páginas">3</td><td data-label="Descripción">Listado, categoria/[id], articulo/[id]: rutas dinámicas</td></tr>
+          <tr><td data-label="Submódulo">Inclusión</td><td data-label="Páginas">6</td><td data-label="Descripción">Género, derechos discapacidad, centro de relevo, lenguas nativas, población vulnerable</td></tr>
+          <tr><td data-label="Submódulo">Trámites y Servicios</td><td data-label="Páginas">7</td><td data-label="Descripción">Formularios, condiciones de crédito, trámites de cartera (3 subpáginas)</td></tr>
+          <tr><td data-label="Submódulo">Páginas independientes</td><td data-label="Páginas">9</td><td data-label="Descripción">Puntos de atención, preguntas frecuentes, glosario, calendario, empleo, fondo niños, políticas cobranza, atención consumidor, buscador</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Sobre las 49 rutas (más <code>/buscador</code>, sin content type): siguen todas el mismo patrón estándar de tres funciones (query &rarr; transformer &rarr; fallback), cada una con su propia función (por ejemplo <code>getCanalesDeAtencionPageContent</code>, <code>getPQRSPageContent</code>) y su propio content type singleType (por ejemplo <code>atencion-ciudadana-canales-de-atencion-page</code>). Las rutas 18 a 21 (subpáginas de prevención del fraude) y la ruta de <code>/buscador</code> son las únicas puramente estáticas sin content type en Strapi, usando JSON importado directamente desde <code>src/content/atencion-ciudadana/</code>.</p>
+
+    <h3>Flujo funcional</h3>
+    <p>El flujo sigue el <a href="#patron-tres-funciones">patrón estándar</a> de tres funciones. Las páginas estáticas con fallback siguen ISR (<code>revalidate = 3600</code>). Las rutas dinámicas (<code>educacion-financiera/categoria/[id]</code> y <code>educacion-financiera/articulo/[id]</code>) usan collectionTypes.</p>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-atencion-ciudadana.png" data-lightbox-alt="Diagrama de secuencia del flujo del módulo Atención Ciudadana" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo de Atención Ciudadana">
+        <img src="assets/images/diagramas/flujo-atencion-ciudadana.png" alt="Diagrama de secuencia del flujo del módulo Atención Ciudadana, con rutas estáticas ISR y rutas dinámicas de educación financiera" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del módulo Atención Ciudadana</figcaption>
+    </figure>
+
+    <h3>CollectionTypes (datos dinámicos)</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Collection</th><th>Campos clave</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Collection">atencion-ciudadana-punto-atencion</td><td data-label="Campos">name, slug, type[publico|empresarial], city[enum 20 ciudades], address, schedule, responsible, phone, extension, email, order, isActive</td><td data-label="Uso">Listado de puntos de atención filtrable por ciudad</td></tr>
+          <tr><td data-label="Collection">atencion-ciudadana-glosario-item</td><td data-label="Campos">letter[A-Z enum], term, definition, slug, order, isActive</td><td data-label="Uso">Glosario filtrable por letra</td></tr>
+          <tr><td data-label="Collection">atencion-ciudadana-evento-calendario</td><td data-label="Campos">title, startDateTime, endDateTime, description, location, slug, order, isActive</td><td data-label="Uso">Calendario de actividades ciudadanas</td></tr>
+          <tr><td data-label="Collection">atencion-ciudadana-educacion-financiera-categoria</td><td data-label="Campos">categoryId, slug, heroSection, articles[repeatable], microvideos, seo</td><td data-label="Uso">Categorías de educación financiera con artículos</td></tr>
+          <tr><td data-label="Collection">atencion-ciudadana-educacion-financiera-articulo</td><td data-label="Campos">articleId, slug, title, description, image, content, documents, video, relatedArticles, shareButtons, seo</td><td data-label="Uso">Artículos individuales de educación financiera</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Componentes React por subdirectorio</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Subdirectorio</th><th>Archivos</th><th>Componentes principales</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Subdirectorio">common/</td><td data-label="Archivos">17</td><td data-label="Componentes">page-hero-banner, faq-accordion-section (filtro por categoría), glosario-accordion-section (filtro por letra), service-points-accordion-section (filtro por ciudad), required-documents-section, contact-info-section</td></tr>
+          <tr><td data-label="Subdirectorio">buscador/</td><td data-label="Archivos">6</td><td data-label="Componentes">search-section, search-input, search-filters, search-result-card, search-pagination: componente client-side de búsqueda</td></tr>
+          <tr><td data-label="Subdirectorio">calendario-de-actividades/</td><td data-label="Archivos">3</td><td data-label="Componentes">event-calendar, event-detail-dialog: calendario visual con dialogo de detalle</td></tr>
+          <tr><td data-label="Subdirectorio">educacion-financiera/</td><td data-label="Archivos">5</td><td data-label="Componentes">educacion-financiera-section (grilla con filtro por categoría), education-article-card, microvideos-section</td></tr>
+          <tr><td data-label="Subdirectorio">fondo-ninos/</td><td data-label="Archivos">4</td><td data-label="Componentes">products-section, product-card-section, closing-message-section</td></tr>
+          <tr><td data-label="Subdirectorio">inclusion/</td><td data-label="Archivos">5</td><td data-label="Componentes">articles-law-section, disability-rights-content-section, lenguas-nativas-videos-section</td></tr>
+          <tr><td data-label="Subdirectorio">politicas-cobranza/</td><td data-label="Archivos">1</td><td data-label="Componentes">entity-info-tabs: tabs de información por entidad</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Configuración y parametrización</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Parámetro</th><th>Ubicación</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Parámetro">Puntos de atención</td><td data-label="Ubicación">collectionType atencion-ciudadana-punto-atencion</td><td data-label="Descripción">Datos de ubicación con filtro por 20 ciudades (enum), estado activo/inactivo</td></tr>
+          <tr><td data-label="Parámetro">Glosario de términos</td><td data-label="Ubicación">collectionType atencion-ciudadana-glosario-item</td><td data-label="Descripción">Términos A-Z con estado activo/inactivo</td></tr>
+          <tr><td data-label="Parámetro">Eventos del calendario</td><td data-label="Ubicación">collectionType atencion-ciudadana-evento-calendario</td><td data-label="Descripción">Eventos con fecha inicio/fin, ubicación</td></tr>
+          <tr><td data-label="Parámetro">Páginas estáticas de fraude</td><td data-label="Ubicación">JSON en src/content/atencion-ciudadana/</td><td data-label="Descripción">4 subpáginas sin CMS: recomendaciones-generales, tipos-de-fraude, canales, lavado-de-activos</td></tr>
+          <tr><td data-label="Parámetro">Buscador</td><td data-label="Ubicación">JSON + componente client-side SearchSection</td><td data-label="Descripción">Búsqueda del sitio sin backend Strapi</td></tr>
+          <tr><td data-label="Parámetro">Ciudades para filtro</td><td data-label="Ubicación">Componente atencion-ciudadana.city-option</td><td data-label="Descripción">20 ciudades configurables en Strapi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Protocolo</th><th>Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Contenido de 43 páginas singleType</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/atencion-ciudadana-{pagina}-page?populate=deep&locale={locale}</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Puntos de atención (collection)</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/atencion-ciudadana-punto-atencions</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Glosario de términos (collection)</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/atencion-ciudadana-glosario-items</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Eventos del calendario (collection)</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/atencion-ciudadana-evento-calendarios</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Artículos de educación financiera (collection)</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/atencion-ciudadana-educacion-financiera-articulos</code></td></tr>
+          <tr><td data-label="Sistema">YouTube</td><td data-label="Propósito">Videos en educación financiera, inclusión, microvideos</td><td data-label="Protocolo">iframe embed</td><td data-label="Endpoint">ID de video en contenido CMS</td></tr>
+          <tr><td data-label="Sistema">Fallback JSON</td><td data-label="Propósito">49 archivos de contenido estático es/en</td><td data-label="Protocolo">import directo</td><td data-label="Endpoint">src/content/atencion-ciudadana/*.json</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="modulo-constructoras">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 12</p>
+    <h2 class="reveal">Módulo Constructoras</h2>
+    <p class="reveal">El módulo Constructoras es el <strong>más pequeño del portal</strong>, con 2 páginas, 2 content types singleType en Strapi, 5 componentes Strapi y <strong>0 componentes React propios</strong> (reutiliza al 100% componentes de otros módulos). Gestiona la oferta de servicios del FNA para constructoras y la venta de inmuebles SAE (Sociedad de Activos Especiales).</p>
+
+    <h3>Reutilización de componentes React</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Componente</th><th>Módulo de origen</th><th>Usado en</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Componente">HeroSectionVivienda</td><td data-label="Origen">personas/vivienda</td><td data-label="Usado en">Ambas páginas</td></tr>
+          <tr><td data-label="Componente">BenefitsListSection</td><td data-label="Origen">personas/vivienda</td><td data-label="Usado en">Página principal</td></tr>
+          <tr><td data-label="Componente">NavigationTabs</td><td data-label="Origen">personas/ahorro</td><td data-label="Usado en">Página principal</td></tr>
+          <tr><td data-label="Componente">BenefitsCardsSection</td><td data-label="Origen">personas/programas</td><td data-label="Usado en">Página inmueble-sae</td></tr>
+          <tr><td data-label="Componente">RelatedServicesSection</td><td data-label="Origen">common</td><td data-label="Usado en">Página principal</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Flujo funcional</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Ruta</th><th>Función Query</th><th>Content Type</th><th>Secciones renderizadas</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Ruta"><code>/constructoras</code></td><td data-label="Función">getConstructorasPageContent</td><td data-label="Content Type">constructoras-page (singleType)</td><td data-label="Secciones">HeroSectionVivienda, NavigationTabs, BenefitsListSection, RelatedServicesSection</td></tr>
+          <tr><td data-label="Ruta"><code>/constructoras/inmueblesae</code></td><td data-label="Función">getConstructorasInmuebleSaePageContent</td><td data-label="Content Type">constructoras-inmueble-sae-page (singleType)</td><td data-label="Secciones">HeroSectionVivienda, BenefitsCardsSection</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-constructoras.png" data-lightbox-alt="Diagrama de secuencia del flujo del módulo Constructoras" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo del módulo Constructoras">
+        <img src="assets/images/diagramas/flujo-constructoras.png" alt="Diagrama de secuencia del flujo del módulo Constructoras, reutilizando componentes de personas/vivienda, personas/ahorro y personas/programas" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del módulo Constructoras</figcaption>
+    </figure>
+
+    <p><strong>Nota sobre mapeo semántico:</strong> en el transformer de inmueble-sae, el campo Strapi <code>card.title</code> se mapea al campo frontend <code>discount</code>, esto ocurre porque reutiliza el componente <code>BenefitsCardsSection</code> de programas, que espera un campo <code>discount</code>. Evidencia: <code>src/lib/strapi/transformers/constructoras/inmueble-sae-page.ts</code>.</p>
+    <p><strong>Nota sobre navegación estática:</strong> las tabs de navegación (#beneficios, #otros-servicios) se leen directamente del JSON estático en <code>src/content/constructoras/constructoras.json</code>, no del CMS Strapi.</p>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Protocolo</th><th>Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Página principal constructoras</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/constructoras-page?populate=deep&locale={locale}</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Página inmueble SAE</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/constructoras-inmueble-sae-page</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="modulo-transparencia">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 13</p>
+    <h2 class="reveal">Módulo Transparencia</h2>
+    <p class="reveal">El módulo Transparencia está <strong>en desarrollo activo</strong> con un progreso del 53% (17/32 items completados). Contiene 20 páginas organizadas en 2 submódulos principales, pero <strong>solo 4 páginas tienen integración con Strapi CMS</strong>, las 16 restantes funcionan exclusivamente con JSON estático de fallback. Gestiona la información de transparencia y acceso a la información pública del FNA, conforme a la Ley 1712 de 2014.</p>
+
+    <div class="card-grid reveal">
+      <div class="card"><h4>PlaneacionInterestSection</h4><p>Grilla de tarjetas CTA con flechas, enlaces internos/externos.</p></div>
+      <div class="card"><h4>PresupuestosDocumentationSection</h4><p>Secciones accordion de documentos presupuestales.</p></div>
+      <div class="card"><h4>PlanesProgramasSection</h4><p>Renderizador de bloques: parrafo, lista, documentos, imagen, enlace, subsecciones.</p></div>
+      <div class="card"><h4>InformesFinancierosSection</h4><p>Secciones accordion con grupos anidados de informes financieros.</p></div>
+      <div class="card"><h4>OrganigramaSection</h4><p>Organigrama con accordion, junta directiva, estatutos.</p></div>
+      <div class="card"><h4>EscalaSalarialSection</h4><p>Escala salarial con filtro por tipo de empleado.</p></div>
+      <div class="card"><h4>HistoriaFondoAhorroSection</h4><p>Timeline de hitos con navegación lateral.</p></div>
+    </div>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-transparencia.png" data-lightbox-alt="Diagrama de secuencia del flujo del módulo Transparencia" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo del módulo Transparencia">
+        <img src="assets/images/diagramas/flujo-transparencia.png" alt="Diagrama de secuencia del flujo del módulo Transparencia, mostrando las páginas con integración Strapi y las que usan solo JSON estático" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del módulo Transparencia</figcaption>
+    </figure>
+
+    <h3>Configuración y parametrización</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Parámetro</th><th>Ubicación</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Parámetro">Tarjetas de interes</td><td data-label="Ubicación">Componente transparencia-planeacion.interest-section</td><td data-label="Descripción">Tarjetas CTA configurables (reutiliza canales-atencion.cta-card)</td></tr>
+          <tr><td data-label="Parámetro">Categorías presupuestarias</td><td data-label="Ubicación">Componente transparencia-presupuestos.budget-category</td><td data-label="Descripción">Categorías con documentos descargables</td></tr>
+          <tr><td data-label="Parámetro">Páginas pendientes de CMS</td><td data-label="Ubicación">Backlog del proyecto</td><td data-label="Descripción">15 páginas de Información de la Entidad pendientes de integración Strapi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Protocolo</th><th>Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Landing de planeación</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/transparencia-planeacion-page</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Presupuestos</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/transparencia-presupuestos-page</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API (planificado)</td><td data-label="Propósito">Operaciones recíprocas, informes financieros</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint">Endpoints referenciados, schema pendiente</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Nota de brecha:</strong> 16 de las 20 páginas no tienen integración con Strapi CMS. Además, 2 queries del frontend referencian endpoints Strapi que aún no existen en el backend (<code>operaciones-reciprocas-page</code> e <code>informes-financieros-page</code>). Se recomienda completar la integración CMS según el plan de trabajo del proyecto.</p>
+  </div>
+</section>
+
+<section class="doc-section" id="modulo-global">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 14</p>
+    <h2 class="reveal">Módulo Global (Layout y Navegación)</h2>
+    <p class="reveal">El módulo Global es el <strong>shell transversal</strong> que envuelve todas las páginas del portal. Implementa un patrón de layout de dos niveles en Next.js App Router: un RootLayout para el esqueleto HTML y fuentes, y un LocaleLayout que carga los datos globales y renderiza Header, Footer, FAQ y controles de accesibilidad.</p>
+
+    <div class="metric-grid reveal">
+      <div class="metric"><strong>16</strong><span>Archivos de layout (~2.974 líneas)</span></div>
+      <div class="metric"><strong>943</strong><span>Líneas en global-data.ts</span></div>
+      <div class="metric"><strong>1.740</strong><span>Líneas de fallback JSON</span></div>
+      <div class="metric"><strong>6</strong><span>Categorías de FAQ</span></div>
+    </div>
+
+    <h3>Composición del layout (orden de renderizado)</h3>
+    <ol class="step-list reveal">
+      <li><span class="step-title">1. SkipToContent (server, 14 líneas)</span><span class="step-meta">Enlace sr-only para saltar al contenido principal (accesibilidad teclado)</span></li>
+      <li><span class="step-title">2. HeaderWrapper (client, 36 líneas)</span><span class="step-meta">Wrapper con animación de ocultar/mostrar al hacer scroll</span></li>
+      <li><span class="step-title">3. GovCoBar (client, 259 líneas)</span><span class="step-meta">Barra GOV.CO con logo, mega-menus multinivel (portales), selector de idioma</span></li>
+      <li><span class="step-title">4. MainNav (client, 836 líneas)</span><span class="step-meta">Navegación principal FNA: logo, menu con dropdowns, búsqueda, servicios en línea, login. Menu mobile con Sheet. Componente más grande del layout</span></li>
+      <li><span class="step-title">5. &lt;main&gt; (children)</span><span class="step-meta">Contenido de la página</span></li>
+      <li><span class="step-title">6. FAQSection (client, 399 líneas)</span><span class="step-meta">Accordion de preguntas frecuentes con filtro por categoría (5 categorías), sanitización HTML con DOMPurify, skeleton de carga</span></li>
+      <li><span class="step-title">7. Footer (server, 323 líneas)</span><span class="step-meta">Pie de página con contacto, teléfonos, emails, badges de app stores, logos gubernamentales, redes sociales</span></li>
+      <li><span class="step-title">8. AccessibilitySidebar (client, 359 líneas)</span><span class="step-meta">Panel flotante de accesibilidad: contraste, tamaño de fuente (5 niveles: -1 a +2), lengua de señas. Persistencia en localStorage</span></li>
+    </ol>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-global-layout.png" data-lightbox-alt="Diagrama de secuencia del flujo del módulo Global (layout)" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo del módulo Global">
+        <img src="assets/images/diagramas/flujo-global-layout.png" alt="Diagrama de secuencia del flujo del módulo Global, mostrando el fetch de datos globales y el orden de renderizado del layout de dos niveles" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del módulo Global (layout)</figcaption>
+    </figure>
+
+    <h3>Content type global y FAQ</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Content type</th><th>Atributo</th><th>Detalle</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Content type">global (singleType)</td><td data-label="Atributo">firstLevelNavbar, secondLevelNavbar, footer</td><td data-label="Detalle">Requeridos</td></tr>
+          <tr><td data-label="Content type">global (singleType)</td><td data-label="Atributo">faqsSection</td><td data-label="Detalle">Opcional</td></tr>
+          <tr><td data-label="Content type">faq (collectionType)</td><td data-label="Atributo">question, answer, category, order, isActive</td><td data-label="Detalle">category: enum general/ahorro/cesantias/credito/tramites/vivienda</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Endpoint personalizado: <code>GET /faqs/category/:category</code> &middot; controlador <code>faq.findByCategory</code> &middot; público (sin autenticación). Valida la categoría contra la lista permitida, filtra por <code>isActive: true</code> y locale, ordena por <code>order ASC</code>.</p>
+
+    <h3>Configuración y parametrización</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Parámetro</th><th>Ubicación</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Parámetro">Fuentes tipográficas</td><td data-label="Ubicación">src/app/layout.tsx</td><td data-label="Descripción">5 Google Fonts: Geist, Geist_Mono, Lexend, Archivo, Inter</td></tr>
+          <tr><td data-label="Parámetro">Tema visual</td><td data-label="Ubicación">ThemeProvider en layout.tsx</td><td data-label="Descripción">Tema claro por defecto, sin detección de sistema</td></tr>
+          <tr><td data-label="Parámetro">Accesibilidad, tamaño de fuente</td><td data-label="Ubicación">AccessibilitySidebar</td><td data-label="Descripción">5 niveles (-1 a +2), persistencia en localStorage</td></tr>
+          <tr><td data-label="Parámetro">Cache de FAQs</td><td data-label="Ubicación">global-data.ts</td><td data-label="Descripción">revalidate: 900 (15 min)</td></tr>
+          <tr><td data-label="Parámetro">Cache global</td><td data-label="Ubicación">global-data.ts</td><td data-label="Descripción">Tags ['global', 'global-{locale}']</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Protocolo</th><th>Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">Datos globales (navegación, footer)</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/api/global?populate=deep&locale={locale}</code></td></tr>
+          <tr><td data-label="Sistema">Strapi API</td><td data-label="Propósito">FAQs por categoría</td><td data-label="Protocolo">REST GET</td><td data-label="Endpoint"><code>/faqs/category/{category}?locale={locale}</code></td></tr>
+          <tr><td data-label="Sistema">DOMPurify</td><td data-label="Propósito">Sanitización de HTML en respuestas FAQ</td><td data-label="Protocolo">JS library</td><td data-label="Endpoint"><code>sanitize(html, { ALLOWED_TAGS })</code></td></tr>
+          <tr><td data-label="Sistema">Google Fonts</td><td data-label="Propósito">5 familias tipográficas</td><td data-label="Protocolo">CDN</td><td data-label="Endpoint">Importadas vía next/font/google</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="plugin-audit-trail">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 15</p>
+    <h2 class="reveal">Plugin Audit Trail</h2>
+    <p class="reveal">Plugin personalizado de Strapi desarrollado internamente que proporciona trazabilidad completa de cambios en el contenido del CMS. Implementa funcionalidades equivalentes a las del Strapi Enterprise Audit Logs: tracking de cambios con diff JSON (RFC 6902), política de retención configurable, snapshots de estado, y una interfaz administrativa completa con tabla, drawer de detalle, visor de diff y panel de filtros.</p>
+
+    <div class="metric-grid reveal">
+      <div class="metric"><strong>~40</strong><span>Archivos</span></div>
+      <div class="metric"><strong>~8.400+</strong><span>Líneas de código</span></div>
+      <div class="metric"><strong>~145</strong><span>Casos de prueba</span></div>
+      <div class="metric"><strong>6</strong><span>Endpoints admin</span></div>
+    </div>
+    <p>Ubicación: <code>fnaCustomerPortalBackOffice/src/plugins/audit-trail/</code> &middot; Dependencias principales: <code>fast-json-patch ^3.1.1</code>, <code>rfdc ^1.4.1</code> &middot; Acciones RBAC: 3 (read, delete, export) &middot; Internacionalización: 2 idiomas (es, en), 88 claves cada uno.</p>
+
+    <h3>Flujo funcional</h3>
+    <div class="accordion reveal">
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Registro (register.ts, 39 líneas) <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="accordion-panel"><p>Registra middleware Koa global en <code>strapi.server.use()</code>. Registra 3 acciones RBAC: <code>plugin::audit-trail.read</code>, <code>plugin::audit-trail.delete</code>, <code>plugin::audit-trail.export</code>.</p></div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Bootstrap (bootstrap.ts, 1.241 líneas, archivo más grande) <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="accordion-panel"><p>Crea 7 indices de base de datos (compatible con PostgreSQL, MySQL, SQLite). Suscribe a <code>strapi.db.lifecycles</code>: <code>beforeUpdate</code> captura snapshot pre-cambio con rfdc, <code>afterCreate</code> registra creación, <code>afterUpdate</code> detecta publish/unpublish y genera diff JSON, <code>afterDelete</code> registra eliminación. Maneja content types de admin, core store y media uploads. Aplica redacción de URLs con tokens en archivos media. Otorga permisos automáticos al rol Super Admin. Programa cron de limpieza.</p></div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Servicio principal (services/audit.ts, 683 líneas) <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="accordion-panel"><p>Métodos clave: <code>getConfig()</code>, <code>redactSensitiveData(payload)</code>, <code>generateDiff(before, after)</code> con fast-json-patch, <code>limitPayloadSize(payload, maxBytes)</code>, <code>resolveActor()</code>, <code>createLog(data)</code> con escritura no-bloqueante vía <code>Promise.resolve().then()</code>, <code>queryLogs(params)</code>, <code>deleteLog(id)</code>, <code>purgeOldLogs()</code>.</p></div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Servicio de limpieza (services/cleanup.ts, 173 líneas) <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="accordion-panel"><p><code>purgeOldLogs()</code> purga con meta-logging del resultado. <code>scheduleCronJob()</code> programa cron a <code>0 2 * * *</code> UTC vía node-cron. <code>stopCronJob()</code> y <code>getCronStatus()</code>.</p></div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Middleware HTTP (middlewares/audit.ts, 653 líneas) <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="accordion-panel"><p>Genera UUID requestId por request. Captura IP, userAgent, ruta, duración, statusCode. Resuelve actores desde contexto de autenticación. Detecta eventos de login. Extrae tipos de entidad de patrones de URL. Mapea métodos HTTP a acciones semánticas (create, update, delete, publish, etc.).</p></div>
+      </div>
+    </div>
+
+    <figure class="diagram-figure reveal">
+      <div class="diagram-frame" data-lightbox-src="assets/images/diagramas/flujo-audit-trail.png" data-lightbox-alt="Diagrama de secuencia del flujo del plugin Audit Trail" tabindex="0" role="button" aria-label="Ampliar diagrama de flujo de Audit Trail">
+        <img src="assets/images/diagramas/flujo-audit-trail.png" alt="Diagrama de secuencia: un request HTTP pasa por el middleware Koa, que genera un UUID y resuelve el actor; los lifecycle hooks de Strapi capturan snapshot antes del cambio, detectan la acción y llaman a createLog, que redacta datos sensibles, limita el tamaño del payload, genera el diff con fast-json-patch e inserta el registro de forma no bloqueante; un cron diario a las 2am UTC purga logs antiguos" loading="lazy" />
+        <span class="zoom-hint">Ampliar</span>
+      </div>
+      <figcaption>Diagrama de secuencia · Flujo del plugin Audit Trail</figcaption>
+    </figure>
+
+    <h3>Configuración y parametrización</h3>
+    <p>Configuración en <code>fnaCustomerPortalBackOffice/config/plugins.ts</code>:</p>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Parámetro</th><th>Valor por defecto</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Parámetro"><code>retentionDays</code></td><td data-label="Default">90</td><td data-label="Descripción">Días de retención antes de purga automática</td></tr>
+          <tr><td data-label="Parámetro"><code>maxRows</code></td><td data-label="Default">500.000</td><td data-label="Descripción">Número máximo de registros en la tabla</td></tr>
+          <tr><td data-label="Parámetro"><code>logPayload</code></td><td data-label="Default">false</td><td data-label="Descripción">Si registrar el payload completo de los cambios</td></tr>
+          <tr><td data-label="Parámetro"><code>maxPayloadBytes</code></td><td data-label="Default">20.000</td><td data-label="Descripción">Tamaño máximo del payload almacenado (bytes)</td></tr>
+          <tr><td data-label="Parámetro"><code>redactFields</code></td><td data-label="Default">[]</td><td data-label="Descripción">Campos a redactar en los registros (ej: password, token)</td></tr>
+          <tr><td data-label="Parámetro"><code>includeContentTypes</code></td><td data-label="Default">[]</td><td data-label="Descripción">Lista blanca de content types a auditar (vacio = todos)</td></tr>
+          <tr><td data-label="Parámetro"><code>logReadActions</code></td><td data-label="Default">false</td><td data-label="Descripción">Si registrar operaciones de lectura (GET)</td></tr>
+          <tr><td data-label="Parámetro"><code>storeSnapshots</code></td><td data-label="Default">true</td><td data-label="Descripción">Si almacenar snapshots completos del estado anterior</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Interfaz administrativa</h3>
+    <p>Página principal (HomePage.tsx, 386 líneas) con control RBAC vía <code>useRBAC</code>, panel de filtros, tabla de registros, drawer de detalle y exportación.</p>
+    <div class="card-grid reveal">
+      <div class="card"><h4>AuditLogsTable (366 l.)</h4><p>Tabla ordenable de 5 columnas con paginación.</p></div>
+      <div class="card"><h4>DetailDrawer (504 l.)</h4><p>Modal de detalle con 4 secciones, navegación prev/next, boton de copia.</p></div>
+      <div class="card"><h4>FilterPanel (273 l.)</h4><p>Panel expandible con búsqueda + 6 campos de filtro.</p></div>
+      <div class="card"><h4>DiffViewer (148 l.)</h4><p>Visor de diff side-by-side con react-diff-viewer-continued (estilo GitHub).</p></div>
+      <div class="card"><h4>JsonViewer (71 l.)</h4><p>Visor JSON interactivo con @uiw/react-json-view.</p></div>
+      <div class="card"><h4>ActionBadge (129 l.)</h4><p>Etiquetas de acción con código de color: create=verde, update=azul, delete=rojo, publish=morado.</p></div>
+    </div>
+
+    <h4>Rutas admin (6 endpoints)</h4>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Método</th><th>Ruta</th><th>Acción</th><th>Permiso</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Método">GET</td><td data-label="Ruta">/audit-trail</td><td data-label="Acción">Listar registros con filtros y paginación</td><td data-label="Permiso">plugin::audit-trail.read</td></tr>
+          <tr><td data-label="Método">GET</td><td data-label="Ruta">/audit-trail/export</td><td data-label="Acción">Exportar registros (streaming CSV/JSON)</td><td data-label="Permiso">plugin::audit-trail.export</td></tr>
+          <tr><td data-label="Método">GET</td><td data-label="Ruta">/audit-trail/:id</td><td data-label="Acción">Obtener detalle de un registro</td><td data-label="Permiso">plugin::audit-trail.read</td></tr>
+          <tr><td data-label="Método">DELETE</td><td data-label="Ruta">/audit-trail/:id</td><td data-label="Acción">Eliminar un registro</td><td data-label="Permiso">plugin::audit-trail.delete</td></tr>
+          <tr><td data-label="Método">POST</td><td data-label="Ruta">/purge</td><td data-label="Acción">Purga manual de registros antiguos</td><td data-label="Permiso">plugin::audit-trail.delete</td></tr>
+          <tr><td data-label="Método">GET</td><td data-label="Ruta">/cleanup-status</td><td data-label="Acción">Estado del cron de limpieza</td><td data-label="Permiso">plugin::audit-trail.read</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Tests</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Archivo</th><th>Líneas</th><th>Casos</th><th>Que prueba</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Archivo">diff.test.ts</td><td data-label="Líneas">515</td><td data-label="Casos">~30</td><td data-label="Prueba">Generación de diff JSON: cambios simples, anidados, arrays, sin cambios</td></tr>
+          <tr><td data-label="Archivo">redaction.test.ts</td><td data-label="Líneas">550</td><td data-label="Casos">~35</td><td data-label="Prueba">Redacción de campos sensibles: passwords, tokens, campos configurados</td></tr>
+          <tr><td data-label="Archivo">payload-limiting.test.ts</td><td data-label="Líneas">473</td><td data-label="Casos">~35</td><td data-label="Prueba">Truncamiento de payloads: limites de tamaño, payloads vacios, anidados</td></tr>
+          <tr><td data-label="Archivo">filters.test.ts</td><td data-label="Líneas">870</td><td data-label="Casos">~45</td><td data-label="Prueba">Construcción de filtros de consulta: texto, fechas, acciones, actores</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Framework de testing: Node.js built-in <code>node:test</code> runner con tsx. Archivo <code>test-utils.ts</code> (144 líneas) provee factory de mocks que instancia el servicio REAL con Strapi mockeado.</p>
+
+    <h3>Integraciones</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Sistema</th><th>Propósito</th><th>Detalles</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Sistema">strapi.db.lifecycles</td><td data-label="Propósito">Hooks de ciclo de vida para captura de cambios</td><td data-label="Detalles">beforeUpdate, afterCreate, afterUpdate, afterDelete</td></tr>
+          <tr><td data-label="Sistema">fast-json-patch</td><td data-label="Propósito">Generación de diff RFC 6902</td><td data-label="Detalles">Compara snapshots before/after</td></tr>
+          <tr><td data-label="Sistema">rfdc</td><td data-label="Propósito">Deep clone para captura de snapshots</td><td data-label="Detalles">Clone sin referencia del estado previo</td></tr>
+          <tr><td data-label="Sistema">node-cron</td><td data-label="Propósito">Programación de limpieza automática</td><td data-label="Detalles">0 2 * * * UTC, purga diaria</td></tr>
+          <tr><td data-label="Sistema">Strapi RBAC</td><td data-label="Propósito">Control de acceso por roles</td><td data-label="Detalles">3 acciones: read, delete, export</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="despliegue">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 16</p>
+    <h2 class="reveal">Consideraciones del despliegue</h2>
+
+    <h3>Contenedores Docker</h3>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <caption>Backend (fnaCustomerPortalBackOffice/Dockerfile)</caption>
+        <thead><tr><th>Atributo</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Atributo">Imagen base</td><td data-label="Valor"><code>node:20-alpine</code></td></tr>
+          <tr><td data-label="Atributo">Etapas</td><td data-label="Valor">2 (builder &rarr; production)</td></tr>
+          <tr><td data-label="Atributo">Package manager</td><td data-label="Valor">npm</td></tr>
+          <tr><td data-label="Atributo">Puerto expuesto</td><td data-label="Valor">1337</td></tr>
+          <tr><td data-label="Atributo">Usuario no-root</td><td data-label="Valor">strapi (UID 1001, GID 1001)</td></tr>
+          <tr><td data-label="Atributo">NODE_ENV en Dockerfile</td><td data-label="Valor">development: intencionalmente, para habilitar el panel admin de Strapi</td></tr>
+          <tr><td data-label="Atributo">Comando de inicio</td><td data-label="Valor"><code>npm start</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <caption>Frontend (fnaCustomerPortal/Dockerfile)</caption>
+        <thead><tr><th>Atributo</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Atributo">Imagen base</td><td data-label="Valor"><code>node:20-alpine</code></td></tr>
+          <tr><td data-label="Atributo">Etapas</td><td data-label="Valor">2 (builder &rarr; runner)</td></tr>
+          <tr><td data-label="Atributo">Package manager</td><td data-label="Valor">pnpm (habilitado vía corepack enable)</td></tr>
+          <tr><td data-label="Atributo">Puerto expuesto</td><td data-label="Valor">3000</td></tr>
+          <tr><td data-label="Atributo">Usuario no-root</td><td data-label="Valor">nextjs (UID 1001, GID 1001)</td></tr>
+          <tr><td data-label="Atributo">Modo output</td><td data-label="Valor"><code>output: 'standalone'</code> está COMENTADO, por lo que se copia node_modules/ completo</td></tr>
+          <tr><td data-label="Atributo">Comando de inicio</td><td data-label="Valor"><code>node_modules/.bin/next start</code></td></tr>
+          <tr><td data-label="Atributo">Copia de .env</td><td data-label="Valor">Línea 19: <code>COPY .env .env</code>, variables de entorno baked en la imagen de build</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Nota sobre tamaño de imagen:</strong> al tener <code>output: 'standalone'</code> comentado en <code>next.config.ts</code>, el Dockerfile copia todo el directorio <code>node_modules/</code> en lugar de usar el directorio optimizado <code>.next/standalone</code>. Esto resulta en una imagen Docker significativamente más grande. Evidencia: <code>fnaCustomerPortal/next.config.ts</code>, línea 40.</p>
+
+    <h3>Pipeline de Integración Continua (CI): Backend</h3>
+    <p>Archivo: <code>fnaCustomerPortalBackOffice/.azure-pipelines/azure-pipelines-ci.yaml</code> &middot; Triggers de push: main, develop, feature/*, hotfix/* &middot; Pool: ubuntu-latest &middot; Node.js 20.x</p>
+    <div class="accordion reveal">
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Etapa 1: Build and Test (10 pasos) <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="accordion-panel"><p>Checkout con historial completo &rarr; copiar .env.example a .env &rarr; setup Node.js 20.x &rarr; cache de npm + npm install &rarr; TypeScript check (<code>continueOnError</code>) &rarr; build Strapi &rarr; análisis SonarQube &rarr; Quality Gate (falla el pipeline si no pasa, timeout 300s) &rarr; tests (Jest/Vitest si existen) &rarr; publicación de resultados.</p></div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Etapa 2: Security Scanning (depende de Build) <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="accordion-panel"><p>Build de imagen Docker &rarr; escaneo de vulnerabilidades de imagen con Trivy (CRITICAL, HIGH, MEDIUM, LOW) &rarr; escaneo de filesystem + IaC + secretos con Trivy.</p></div>
+      </div>
+    </div>
+
+    <h3>Pipeline de Despliegue Continuo (CD): Backend</h3>
+    <p>Archivo: <code>fnaCustomerPortalBackOffice/.azure-pipelines/azure-pipelines-cd.yaml</code> &middot; Trigger: tags <code>v*</code> &middot; Registry: <code>acrfnadev.azurecr.io</code></p>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Patrón de tag</th><th>Ambiente</th><th>ACR Repository</th><th>Key Vault</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Patrón">*-dev</td><td data-label="Ambiente">development</td><td data-label="ACR">fnaCustomerPortalBackOffice-dev</td><td data-label="Key Vault">kv-fna-dev</td></tr>
+          <tr><td data-label="Patrón">*-test</td><td data-label="Ambiente">test</td><td data-label="ACR">fnaCustomerPortalBackOffice-test</td><td data-label="Key Vault">kv-fna-test</td></tr>
+          <tr><td data-label="Patrón">*-prod</td><td data-label="Ambiente">production</td><td data-label="ACR">fnaCustomerPortalBackOffice-prod</td><td data-label="Key Vault">kv-fna-prod</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Etapas: <strong>Setup</strong> (parsea el tag, extrae versión) &rarr; <strong>DockerBuild</strong> (build y push a ACR, solo dev/test) &rarr; <strong>Deploy</strong> (Azure App Service vía <code>AzureWebAppContainer@1</code>).</p>
+
+    <h3>Pipeline de Integración Continua (CI): Frontend</h3>
+    <p>Archivo: <code>fnaCustomerPortal/.azure-pipelines/azure-pipelines-ci.yaml</code> (225 líneas) &middot; Node.js 20.x &middot; pnpm 10.0.0</p>
+    <div class="accordion reveal">
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Etapa 1: Build and Test (19 pasos) <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="accordion-panel"><p>Checkout &rarr; copiar .env.example &rarr; setup Node y pnpm &rarr; cache + install --frozen-lockfile &rarr; TypeScript check &rarr; ESLint &rarr; knip (dependencias no usadas, <code>continueOnError</code>) &rarr; check:i18n (<code>continueOnError</code>) &rarr; tests unitarios con cobertura (Vitest) &rarr; instalar Playwright Chromium &rarr; tests E2E (<code>continueOnError</code>) &rarr; build Next.js &rarr; SonarQube prepare/analyze/publish con Quality Gate estricto (<code>failOnQualityGateFailure: true</code>) &rarr; publicar resultados, cobertura y artefactos (.next).</p></div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Etapa 2: Security Scanning <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="accordion-panel"><p>Copiar .env.example a .env &rarr; build de imagen Docker &rarr; Trivy sobre imagen (CRITICAL, HIGH, MEDIUM, LOW) &rarr; Trivy sobre filesystem + IaC + secretos.</p></div>
+      </div>
+    </div>
+
+    <h3>Pipeline de Despliegue Continuo (CD): Frontend</h3>
+    <p>Archivo: <code>fnaCustomerPortal/.azure-pipelines/azure-pipeline-cd.yaml</code> (136 líneas) &middot; Trigger: tags <code>v*</code></p>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Patrón de tag</th><th>Ambiente</th><th>ACR Repository</th><th>Key Vault</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Patrón">*-dev</td><td data-label="Ambiente">development</td><td data-label="ACR">fnaCustomerPortal-dev</td><td data-label="Key Vault">kv-fna-dev</td></tr>
+          <tr><td data-label="Patrón">*-test</td><td data-label="Ambiente">test</td><td data-label="ACR">fnaCustomerPortal-test</td><td data-label="Key Vault">kv-fna-test</td></tr>
+          <tr><td data-label="Patrón">*-prod</td><td data-label="Ambiente">production</td><td data-label="ACR">fnaCustomerPortal-prod</td><td data-label="Key Vault">kv-fna-prod</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Etapas: <strong>Setup</strong> &rarr; <strong>DockerBuild</strong> (obtiene secretos de Key Vault, build y push) &rarr; <strong>Deploy</strong> (Azure App Service vía <code>AzureWebAppContainer@1</code>).</p>
+
+    <h3>Pipeline CI/CD combinado: Frontend (el más completo del proyecto)</h3>
+    <p>Archivo: <code>fnaCustomerPortal/.azure-pipelines/azure-pipelines-ci-cd.yaml</code> (578 líneas). Combina CI y CD con quality gates estrictos, despliegue a <strong>Kubernetes</strong> (no App Service), y verificación post-despliegue.</p>
+    <ol class="step-list reveal">
+      <li><span class="step-title">Build (siempre se ejecuta)</span><span class="step-meta">Idéntica a la etapa de Build del pipeline CI</span></li>
+      <li><span class="step-title">Security (siempre se ejecuta)</span><span class="step-meta">Trivy con <code>failOnVulnerabilities: true</code> para severidad CRITICAL en imagen y filesystem</span></li>
+      <li><span class="step-title">PreDeployQualityGate (solo en tags v*)</span><span class="step-meta">Consulta la API de SonarQube para verificar que el último Quality Gate paso (status: OK) y que la revisión coincide con el commit del tag. Falla el deploy si no</span></li>
+      <li><span class="step-title">Setup</span><span class="step-meta">Resolución de ambiente por tag: NAMESPACE (development/testing/production), SECRET_K8S, SECRET_AKV_KUBECONFIG, DEPLOYMENT</span></li>
+      <li><span class="step-title">DockerBuild</span><span class="step-meta">Secretos de Key Vault, build de imagen, escaneo Trivy CRITICAL final, push a ACR</span></li>
+      <li><span class="step-title">DeployToK8S</span><span class="step-meta">Kubeconfig desde Key Vault (base64), instala kubectl, crea/actualiza Kubernetes Secret desde .env, aplica deployment.yaml, rollout restart, espera rollout status (timeout 300s)</span></li>
+      <li><span class="step-title">PostDeploymentVerification</span><span class="step-meta">Verifica que todos los pods esten ready (<code>kubectl wait --for=condition=ready</code>), muestra logs de la aplicación</span></li>
+    </ol>
+
+    <h3>ArgoCD</h3>
+    <p>Ambas aplicaciones usan ArgoCD para despliegue en Kubernetes con sincronización automática (prune: true, selfHeal: true). Los manifiestos (Deployment, Service, Ingress) se gestionan en el repositorio externo <code>fna-deployments</code>, no dentro de los repositorios de las aplicaciones. Namespace ArgoCD: <code>argocd</code> &middot; Proyecto: <code>fna</code> &middot; Cluster destino: in-cluster (<code>kubernetes.default.svc</code>).</p>
+
+    <h3>Base de datos</h3>
+    <p><strong>Producción/dev/test:</strong> PostgreSQL gestionado por Azure. Host (dev): <code>strapidb-fna-dev.postgres.database.azure.com</code> &middot; SSL habilitado &middot; pool de conexiones min:2, max:10 &middot; timeout de conexión 60.000 ms. <strong>Desarrollo local:</strong> Docker + PostgreSQL. Configuración en <code>config/database.ts</code>, soporta 3 clientes (postgres, mysql, sqlite) seleccionados por <code>DATABASE_CLIENT</code>.</p>
+
+    <h3>Almacenamiento de archivos</h3>
+    <p>Proveedor: Azure Blob Storage &middot; Account (dev): <code>storagefnadev</code> &middot; Container: <code>data-public</code> &middot; Path default: <code>uploads</code> &middot; CDN Base URL y Service Base URL configurados vía variables de entorno.</p>
+
+    <h3>Variables de entorno</h3>
+    <h4>Backend (.env / .env.example)</h4>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Categoría</th><th>Variables</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Categoría">Servidor</td><td data-label="Variables"><code>HOST</code>, <code>PORT</code></td></tr>
+          <tr><td data-label="Categoría">Claves de seguridad</td><td data-label="Variables"><code>APP_KEYS</code>, <code>API_TOKEN_SALT</code>, <code>ADMIN_JWT_SECRET</code>, <code>TRANSFER_TOKEN_SALT</code>, <code>JWT_SECRET</code>, <code>ENCRYPTION_KEY</code></td></tr>
+          <tr><td data-label="Categoría">Base de datos</td><td data-label="Variables"><code>DATABASE_CLIENT</code>, <code>DATABASE_HOST</code>, <code>DATABASE_PORT</code>, <code>DATABASE_NAME</code>, <code>DATABASE_USERNAME</code>, <code>DATABASE_PASSWORD</code>, <code>DATABASE_SSL</code>, <code>DATABASE_FILENAME</code></td></tr>
+          <tr><td data-label="Categoría">Azure Blob Storage</td><td data-label="Variables"><code>AZURE_ACCOUNT_NAME</code>, <code>AZURE_ACCOUNT_KEY</code>, <code>AZURE_SAS_TOKEN</code>, <code>AZURE_CONTAINER_NAME</code>, <code>AZURE_DEFAULT_PATH</code>, <code>AZURE_CDN_BASE_URL</code>, <code>AZURE_SERVICE_BASE_URL</code></td></tr>
+          <tr><td data-label="Categoría">Audit Trail</td><td data-label="Variables"><code>AUDIT_RETENTION_DAYS</code>, <code>AUDIT_MAX_ROWS</code>, <code>AUDIT_LOG_PAYLOAD</code>, <code>AUDIT_MAX_PAYLOAD_BYTES</code>, <code>AUDIT_LOG_READ_ACTIONS</code>, <code>AUDIT_STORE_SNAPSHOTS</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4>Frontend (.env / .env.example): validados con Zod vía @t3-oss/env-nextjs</h4>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Categoría</th><th>Variables</th><th>Requerido</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Categoría">Strapi (cliente)</td><td data-label="Variables"><code>NEXT_PUBLIC_STRAPI_API_URL</code></td><td data-label="Requerido">Sí</td></tr>
+          <tr><td data-label="Categoría">Strapi Forms (cliente)</td><td data-label="Variables"><code>NEXT_PUBLIC_FORMS_STRAPI_API_URL</code></td><td data-label="Requerido">Sí</td></tr>
+          <tr><td data-label="Categoría">Strapi tokens (cliente)</td><td data-label="Variables"><code>NEXT_PUBLIC_STRAPI_API_TOKEN</code>, <code>NEXT_PUBLIC_STRAPI_FORM_SUBMISSION_TOKEN</code></td><td data-label="Requerido">No</td></tr>
+          <tr><td data-label="Categoría">Logging</td><td data-label="Variables"><code>NEXT_PUBLIC_LOGGING_INGESTING_HOST</code>, <code>NEXT_PUBLIC_LOGGING_SOURCE_TOKEN</code></td><td data-label="Requerido">No</td></tr>
+          <tr><td data-label="Categoría">App</td><td data-label="Variables"><code>NEXT_PUBLIC_APP_URL</code>, <code>NEXT_PUBLIC_NODE_ENV</code></td><td data-label="Requerido">No</td></tr>
+          <tr><td data-label="Categoría">Strapi (servidor)</td><td data-label="Variables"><code>STRAPI_API_URL</code>, <code>STRAPI_API_TOKEN</code></td><td data-label="Requerido">No</td></tr>
+          <tr><td data-label="Categoría">Otros (servidor)</td><td data-label="Variables"><code>DATABASE_URL</code>, <code>OPEN_AI_API_KEY</code></td><td data-label="Requerido">No</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Validación: <code>src/env/client.ts</code> y <code>src/env/server.ts</code> usan <code>createEnv()</code> de @t3-oss/env-nextjs con schemas Zod. La validación falla en tiempo de build si las variables requeridas no están presentes.</p>
+
+    <h3>Seguridad</h3>
+    <p>Cabeceras HTTP configuradas en <code>next.config.ts</code>:</p>
+    <div class="table-wrap stack-mobile">
+      <table class="data-table">
+        <thead><tr><th>Header</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Header">X-Frame-Options</td><td data-label="Valor">DENY</td></tr>
+          <tr><td data-label="Header">Content-Security-Policy</td><td data-label="Valor">Scopes para self, Strapi, Azure Blob, YouTube, Google Fonts</td></tr>
+          <tr><td data-label="Header">X-Content-Type-Options</td><td data-label="Valor">nosniff</td></tr>
+          <tr><td data-label="Header">Permissions-Policy</td><td data-label="Valor">geolocation=()</td></tr>
+          <tr><td data-label="Header">Referrer-Policy</td><td data-label="Valor">same-origin</td></tr>
+          <tr><td data-label="Header">Strict-Transport-Security</td><td data-label="Valor">max-age=3571000; includeSubDomains; preload</td></tr>
+          <tr><td data-label="Header">X-XSS-Protection</td><td data-label="Valor">1; mode=block</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>SonarQube:</strong> análisis de calidad en CI pipeline (backend y frontend). <strong>Trivy:</strong> escaneo de vulnerabilidades en CI (imagen Docker, filesystem, IaC, secretos); en el pipeline CI/CD combinado del frontend, Trivy falla el pipeline en vulnerabilidades CRITICAL.</p>
+
+    <h3>Comandos de operación</h3>
+    <p><strong>Backend:</strong></p>
+    <div class="code-block"><button class="copy-btn" type="button">Copiar</button><pre><code>npm run dev             # Strapi en desarrollo (Docker + PostgreSQL local)
+npm run build           # Compila TypeScript + admin panel
+npm run start           # Strapi en produccion
+npm run seed            # Seed completo (~150+ funciones, ~2-5 min)
+npm run seed:roles      # Configura roles y permisos</code></pre></div>
+    <p><strong>Frontend:</strong></p>
+    <div class="code-block"><button class="copy-btn" type="button">Copiar</button><pre><code>pnpm dev        # Next.js en desarrollo
+pnpm build      # Compila (SSR + ISR)
+pnpm start      # Next.js en produccion
+pnpm lint       # ESLint</code></pre></div>
+
+    <h3>Sistema de seeds</h3>
+    <p>Archivo: <code>fnaCustomerPortalBackOffice/scripts/seed.ts</code>. Carga Strapi programáticamente vía <code>createStrapi({ distDir: './dist' }).load()</code> sin iniciar servidor HTTP. Requiere ejecutar <code>npm run dev</code> primero para crear tablas en BD. ~150+ funciones de seed importadas de <code>../src/seeds</code>, ejecución secuencial (await uno por uno), categorías: Global, Home, Prensa, Personas, Constructoras, Empresas, Atención Ciudadana, Transparencia. Tiempo estimado: 2-5 minutos. Limpieza: espera 3 segundos para operaciones pendientes, luego <code>strapi.destroy()</code>.</p>
+    <p><strong>Nota:</strong> se contempló un diseño para un seeder basado en HTTP que eliminaría la necesidad de cargar Strapi programáticamente (planificado, NO implementado).</p>
+  </div>
+</section>
+
+<section class="doc-section" id="supuestos-restricciones">
+  <div class="container">
+    <p class="section-eyebrow reveal">Sección 17</p>
+    <h2 class="reveal">Supuestos y restricciones</h2>
+
+    <h3>Supuestos</h3>
+    <ul class="plain reveal">
+      <li>Strapi está siempre disponible en producción, pero el frontend puede operar sin el vía fallback JSON (patrón implementado en todas las queries).</li>
+      <li>PostgreSQL gestionado por Azure está disponible con alta disponibilidad (pool min:2, max:10, SSL habilitado).</li>
+      <li>Los editores de contenido están capacitados en el uso del panel admin de Strapi (130+ content types con draftAndPublish habilitado requieren workflow editorial).</li>
+      <li>La paridad de contenido i18n (es/en) es mantenida manualmente por los editores.</li>
+      <li>Todos los content types tienen draftAndPublish habilitado (verificado en todos los schemas).</li>
+      <li>Azure Blob Storage está configurado y accesible para almacenamiento de medios.</li>
+      <li>El repositorio <code>fna-deployments</code> contiene los manifiestos K8s actualizados.</li>
+      <li>Los DNS y certificados SSL están gestionados externamente (HSTS configurado en headers de Next.js).</li>
+      <li>El cron de limpieza del Audit Trail se ejecuta diariamente a las 02:00 UTC.</li>
+      <li>Los tokens de API en .env son de desarrollo y se rotan en producción (Azure Key Vault referenciado en pipeline CD).</li>
+    </ul>
+
+    <h3>Restricciones</h3>
+    <p class="reveal">Estas restricciones son hallazgos directos del análisis técnico del codebase, no supuestos de diseño:</p>
+    <div class="card-grid reveal">
+      <div class="card card-out"><h4>Sin GraphQL, solo REST API</h4><p>Todas las queries usan <code>fetchSingle</code>/<code>fetchCollection</code> con populate explícito.</p></div>
+      <div class="card card-out"><h4>Sin contenido en tiempo real, ISR con mínimo 1 hora</h4><p>Los cambios en Strapi tardan hasta 1 hora en reflejarse (<code>revalidate = 3600</code> en todos los page.tsx).</p></div>
+      <div class="card card-out"><h4><code>output: 'standalone'</code> comentado</h4><p>Imágenes Docker del frontend más grandes de lo necesario. <code>next.config.ts</code>, línea 40.</p></div>
+      <div class="card card-out"><h4>Sin tests automatizados para content types del backend</h4><p>Solo el plugin Audit Trail tiene tests. Los 130+ content types no tienen coverage.</p></div>
+      <div class="card card-out"><h4>Seed completo toma 2-5 minutos</h4><p>Onboarding de nuevos desarrolladores requiere tiempo de espera significativo (~150+ funciones secuenciales).</p></div>
+      <div class="card card-out"><h4>Sin réplicas de lectura documentadas para PostgreSQL</h4><p>Potencial cuello de botella bajo alta carga (única conexión configurada).</p></div>
+      <div class="card card-out"><h4>Tokens de API en archivos .env en el repositorio</h4><p>Riesgo de seguridad si los archivos son expuestos; deben usarse Key Vault o Sealed Secrets.</p></div>
+      <div class="card card-out"><h4>155 páginas pero solo ~53% del módulo Transparencia completado</h4><p>16 de 20 páginas de Transparencia funcionan solo con JSON estático (17/32 items completados según backlog).</p></div>
+      <div class="card card-out"><h4>Sin archivo .dockerignore en el frontend</h4><p>El build de Docker incluye archivos innecesarios (tests, docs, .git), aumentando el tamaño de la imagen y el tiempo de build.</p></div>
+      <div class="card card-out"><h4>NODE_ENV=development en Dockerfile de producción del backend</h4><p>Puede afectar rendimiento y habilita el panel admin en producción.</p></div>
+      <div class="card card-out"><h4>4 subpáginas de prevención del fraude + buscador sin CMS</h4><p>Contenido hardcoded en JSON, no editable por editores.</p></div>
+      <div class="card card-out"><h4>2 endpoints Strapi referenciados en frontend sin schema en backend</h4><p>Queries para operaciones-reciprocas e informes-financieros existen pero no los content types.</p></div>
+      <div class="card card-out"><h4>Archivo .env copiado al Docker image del frontend</h4><p>Variables de build baked en la imagen, requiere rebuild para cambiar.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="evaluacion" style="border-top:none;">
+  <div class="exam-topbar">
+    <strong>Modo evaluación</strong>
+    <button id="exit-exam-btn" type="button">Salir del examen</button>
+  </div>
+  <div class="container" id="quiz-section">
+    <div id="quiz-intro">
+      <p class="section-eyebrow">Evaluación final</p>
+      <h2>Comprueba cuánto aprendiste</h2>
+      <div class="quiz-intro-card">
+        <p>Esta evaluación cubre arquitectura, los 9 módulos del portal, el plugin de auditoría, integraciones, despliegue, supuestos y restricciones del manual.</p>
+        <div class="metric-grid">
+          <div class="metric"><strong id="quiz-total-questions">30</strong><span>Preguntas por intento</span></div>
+          <div class="metric"><strong>3</strong><span>Tipos de pregunta</span></div>
+          <div class="metric"><strong>70%</strong><span>Necesario para dominar el contenido</span></div>
+        </div>
+        <p>Combina preguntas de selección única, selección múltiple y sí/no, con el orden y las opciones barajados en cada intento.</p>
+        <button class="btn btn-primary" id="start-exam-btn" type="button">Comenzar la evaluación</button>
+      </div>
+    </div>
+    <div id="quiz-runner" style="display:none;"></div>
+    <div id="quiz-result" style="display:none;"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <img src="assets/images/and-favicon.png" alt="Agencia Nacional Digital (AND)" />
+      <p>Agencia Nacional Digital (AND) &middot; Manual Técnico Portal Web FNA</p>
+    </div>
+    <p>Documento de circulación interna. Fondo Nacional del Ahorro (FNA).</p>
+  </div>
+</footer>
+
+<button class="back-to-top" id="back-to-top" type="button" aria-label="Volver arriba">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+  <button class="lightbox-close" id="lightbox-close" aria-label="Cerrar">&times;</button>
+  <div class="lightbox-inner"><img id="lightbox-img" src="" alt="" /></div>
+</div>
+
+<div id="search-overlay">
+  <div id="search-drawer" role="dialog" aria-modal="true" aria-label="Buscar temas">
+    <div class="search-drawer-head">
+      <input type="text" id="search-input" placeholder="Buscar en el manual..." aria-label="Buscar temas" />
+      <button id="close-search" aria-label="Cerrar buscador">&times;</button>
+    </div>
+    <div class="search-drawer-body" id="search-results"></div>
+  </div>
+</div>
+
+<div id="toast-container" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+<script src="js/quiz.js"></script>
+</body>
+</html>

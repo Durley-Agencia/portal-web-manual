@@ -1,0 +1,98 @@
+/* ============================================================
+   Tokens de identidad visual · Agencia Nacional Digital (AND) v4
+   Un único tema claro. Sin modo oscuro, sin prefers-color-scheme.
+   ============================================================ */
+
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../assets/fonts/nunito-sans-variable.woff2") format("woff2-variations");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../assets/fonts/nunito-sans-italic-variable.woff2") format("woff2-variations");
+  font-weight: 400 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* Marca AND */
+  --and-blue: #003189;
+  --and-blue-600: #001f57;
+  --and-blue-050: #e8f1fb;
+  --and-gold: #e8a045;
+  --and-gold-600: #a8690f;
+  --and-orange: #e1701a;
+
+  /* Tricolor Colombia */
+  --co-yellow: #ffd800;
+  --co-blue: #003189;
+  --co-red: #d80025;
+
+  /* Semantico (uso universal, nunca como color de marca) */
+  --and-success: #1b7a3d;
+  --and-success-bg: #e7f6ec;
+  --and-error: #b3261e;
+  --and-error-bg: #fdecea;
+
+  /* Superficies y texto */
+  --and-bg: #ffffff;
+  --and-surface: #f7f9fc;
+  --and-border: #d9e2ef;
+  --and-text: #101828;
+  --and-text-muted: #475467;
+
+  /* Tipografia */
+  --and-font: "Nunito Sans", "Segoe UI", Verdana, system-ui, -apple-system,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Radios y sombras */
+  --and-radius: 12px;
+  --and-radius-sm: 8px;
+  --and-shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --and-shadow-lg: 0 8px 24px rgba(16, 24, 40, 0.12);
+
+  color-scheme: light;
+}
+
+/* Franja tricolor de 3px, para usar bajo el encabezado */
+.and-stripe {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--co-yellow) 0 50%,
+    var(--co-blue) 50% 75%,
+    var(--co-red) 75% 100%
+  );
+}
+
+/* Utilidades de marca reutilizables */
+.and-kicker {
+  color: var(--and-gold-600);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.and-btn-primary {
+  background: var(--and-blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--and-radius-sm);
+  font-family: var(--and-font);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.and-btn-primary:hover {
+  background: var(--and-blue-600);
+}
+.and-btn-primary:focus-visible {
+  outline: 2px solid var(--and-orange);
+  outline-offset: 2px;
+}
