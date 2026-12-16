@@ -403,7 +403,7 @@
     runnerEl.innerHTML =
       '<div class="quiz-progress-wrap">' +
         '<div class="quiz-progress-text"><span>Pregunta ' + (idx + 1) + " de " + total + "</span><span>" + pct + "% completado</span></div>" +
-        '<div class="quiz-progress-track"><div class="quiz-progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="quiz-progress-track"><div class="quiz-progress-fill" data-css="width:' + pct + '%"></div></div>' +
       "</div>" +
       '<div class="quiz-card">' +
         '<span class="quiz-type-badge">' + typeLabel(q.type) + "</span>" +
@@ -500,7 +500,7 @@
       '<p class="section-eyebrow">Revisión antes de finalizar</p>' +
       "<h2>Repasa tus respuestas</h2>" +
       '<ul class="review-list">' + itemsHtml + "</ul>" +
-      '<div class="quiz-nav" style="justify-content:flex-end;">' +
+      '<div class="quiz-nav" data-css="justify-content:flex-end;">' +
         '<button class="btn btn-primary" id="see-results-btn" type="button">Ver resultados</button>' +
       "</div>";
 
@@ -551,7 +551,7 @@
           '<div class="metric"><strong>' + total + "</strong><span>Preguntas</span></div>" +
         "</div>" +
         exitNote +
-        '<div class="quiz-nav" style="justify-content:center; gap:14px;">' +
+        '<div class="quiz-nav" data-css="justify-content:center; gap:14px;">' +
           '<button class="btn btn-secondary" id="retry-btn" type="button">Repetir test</button>' +
           '<button class="btn btn-primary" id="exit-exam-final-btn" type="button">Volver al documento</button>' +
         "</div>" +

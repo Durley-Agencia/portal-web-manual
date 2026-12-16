@@ -551,9 +551,9 @@
     <h2 class="reveal">Módulo Participa</h2>
     <p><strong>Propósito:</strong> módulo de participación ciudadana. Permite al FNA cumplir con sus obligaciones de transparencia y participación: rendición de cuentas, control social, encuestas, formulación de políticas públicas y mecanismos de denuncia. <strong>Actores:</strong> ciudadanía general, grupos de control ciudadano, organizaciones sociales. <strong>Páginas:</strong> 13.</p>
 
-    <details class="accordion reveal" style="border:1px solid var(--and-border); border-radius:var(--and-radius); padding:2px;">
-      <summary style="cursor:pointer; padding:12px 16px; font-weight:700; color:var(--and-blue);">Ver las 13 páginas del módulo Participa</summary>
-      <div style="padding:0 16px 16px;">
+    <details class="accordion reveal" data-css="border:1px solid var(--and-border); border-radius:var(--and-radius); padding:2px;">
+      <summary data-css="cursor:pointer; padding:12px 16px; font-weight:700; color:var(--and-blue);">Ver las 13 páginas del módulo Participa</summary>
+      <div data-css="padding:0 16px 16px;">
         <ul class="plain">
           <li>Home Participa</li>
           <li>Rendición de Cuentas</li>
@@ -1257,7 +1257,7 @@ pnpm lint       # ESLint</code></pre></div>
   </div>
 </section>
 
-<section class="doc-section" id="evaluacion" style="border-top:none;">
+<section class="doc-section" id="evaluacion" data-css="border-top:none;">
   <div class="exam-topbar">
     <strong>Modo evaluación</strong>
     <button id="exit-exam-btn" type="button">Salir del examen</button>
@@ -1277,8 +1277,8 @@ pnpm lint       # ESLint</code></pre></div>
         <button class="btn btn-primary" id="start-exam-btn" type="button">Comenzar la evaluación</button>
       </div>
     </div>
-    <div id="quiz-runner" style="display:none;"></div>
-    <div id="quiz-result" style="display:none;"></div>
+    <div id="quiz-runner" data-css="display:none;"></div>
+    <div id="quiz-result" data-css="display:none;"></div>
   </div>
 </section>
 
@@ -1286,7 +1286,7 @@ pnpm lint       # ESLint</code></pre></div>
 
 <footer class="site-footer">
   <div class="container">
-    <div style="display:flex; align-items:center; gap:10px;">
+    <div data-css="display:flex; align-items:center; gap:10px;">
       <img src="assets/images/and-favicon.png" alt="Agencia Nacional Digital (AND)" />
       <p>Agencia Nacional Digital (AND) &middot; Manual Técnico Portal Web FNA</p>
     </div>
@@ -1315,6 +1315,7 @@ pnpm lint       # ESLint</code></pre></div>
 
 <div id="toast-container" aria-live="polite"></div>
 
+<script src="js/estilos.js"></script>
 <script src="js/app.js"></script>
 <script src="js/quiz.js"></script>
 <script type="module" src="js/eval/registro.js"></script>
