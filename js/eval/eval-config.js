@@ -9,13 +9,12 @@ export const EVAL_CONFIG = {
 
   // Interruptor del backend. false = SOLO registro de correo corporativo antes del examen:
   // no se envía nada, ni resultado, ni feedbacks, ni "Evalúanos".
-  // TODO: poner en true cuando la API de correo esté desplegada y con SMTP configurado (ver README).
-  SUBMIT_ENABLED: false,
+  SUBMIT_ENABLED: true,
 
   // Solo para pruebas en vista previa: direcciones exactas permitidas fuera del dominio. Dejar vacío en producción.
   TEST_EMAILS: [],
 
-  MANUAL_ID: 'ciudadano-manual',
+  MANUAL_ID: 'portal-web-manual',
 
   // Dominio corporativo. Coincidencia exacta (la API lo valida igual, en server/lib/config.js).
   ALLOWED_EMAIL_DOMAINS: ['fna.gov.co']

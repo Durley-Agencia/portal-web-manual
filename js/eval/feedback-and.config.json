@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "title": "Ahora evalúanos a nosotros",
+  "intro": "Tu opinión nos ayuda a mejorar las capacitaciones de la Agencia Nacional Digital.",
+  "questions": [
+    { "id": "q1", "type": "scale", "style": "stars", "label": "¿Cómo calificas en general esta capacitación?", "required": true, "min": 1, "max": 5, "minLabel": "Muy mala", "maxLabel": "Excelente" },
+    { "id": "q2", "type": "text", "label": "Comentarios o sugerencias", "required": false, "placeholder": "Cuéntanos qué podemos mejorar" }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "title": "Evaluación del examen",
+  "_TODO": "Preguntas pendientes: la jefa las entregará. Cada pregunta: { id, type: scale|text|choice|multi, label, required, options[], min, max }. Luego ejecutar: node tools/sync-schemas.mjs",
+  "questions": []
+}

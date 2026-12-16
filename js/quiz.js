@@ -534,6 +534,7 @@
     var incorrect = total - correct;
     var pct = Math.round((correct / total) * 100);
     var level = levelForScore(pct);
+    if (window.ANDEval) window.ANDEval.report({ nota: correct, total: total, aprobado: pct >= DOMAIN_THRESHOLD, items: state.answers.map(function (a, i) { var q = state.questions[i]; var t = function (o) { return o.text; }; return [q.prompt, q.options.filter(function (o) { return a.selectedIds.indexOf(o.id) !== -1; }).map(t), q.options.filter(function (o) { return o.correct; }).map(t), a.correct]; }) }); // [AND-EVAL]
 
     var exitNote = state.tabExits > 0
       ? '<p class="exit-warning">Se detectaron ' + state.tabExits + " salida(s) de la pestaña durante el intento.</p>"
