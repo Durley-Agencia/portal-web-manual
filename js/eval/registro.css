@@ -1,0 +1,4 @@
+/* Respaldo de botones para sitios cuyo CSS no define .btn-primary / .btn-secondary. */
+.eval-modal .btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 20px; border-radius: 8px; border: 1.5px solid var(--and-blue, #003189); font: inherit; font-weight: 700; cursor: pointer; }
+.eval-modal .btn-primary { background: var(--and-blue, #003189); color: #fff; }
+.eval-modal .btn-secondary { background: #fff; color: var(--and-blue, #003189); }
