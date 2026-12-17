@@ -99,3 +99,9 @@
   .eval-spinner { animation-duration: 3s; }
   .eval-toast, .eval-star { transition: none; }
 }
+
+.eval-section { margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--and-border, #d9e2ef); font-size: 1.05rem; color: var(--and-blue, #003189); }
+.eval-q textarea[rows="1"] { min-height: 0; resize: none; }
+
+.eval-modal a.btn, a.eval-float { display: inline-block; text-decoration: none; }
+.eval-float { position: fixed; right: 16px; bottom: 16px; z-index: 290; max-width: calc(100% - 32px); box-shadow: 0 8px 24px rgba(16, 24, 40, .28); }

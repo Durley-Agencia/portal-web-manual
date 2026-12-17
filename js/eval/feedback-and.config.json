@@ -1,9 +1,337 @@
 {
-  "version": 1,
-  "title": "Ahora evalúanos a nosotros",
-  "intro": "Tu opinión nos ayuda a mejorar las capacitaciones de la Agencia Nacional Digital.",
+  "version": 3,
+  "title": "Evaluación de la capacitación del proyecto",
+  "intro": "Gracias por dedicar unos minutos a esta evaluación. Tus respuestas nos ayudan a mejorar la capacitación y a que el equipo avance con más claridad y seguridad. Tiempo estimado: 15 a 20 minutos.",
   "questions": [
-    { "id": "q1", "type": "scale", "style": "stars", "label": "¿Cómo calificas en general esta capacitación?", "required": true, "min": 1, "max": 5, "minLabel": "Muy mala", "maxLabel": "Excelente" },
-    { "id": "q2", "type": "text", "label": "Comentarios o sugerencias", "required": false, "placeholder": "Cuéntanos qué podemos mejorar" }
+    {
+      "id": "d_rol",
+      "type": "text",
+      "label": "Rol o área",
+      "required": false,
+      "rows": 1,
+      "section": "Parte 1. Datos generales (opcional)"
+    },
+    {
+      "id": "d_org",
+      "type": "text",
+      "label": "Organización",
+      "required": false,
+      "rows": 1
+    },
+    {
+      "id": "d_fecha",
+      "type": "text",
+      "label": "Fecha de la capacitación",
+      "required": false,
+      "rows": 1
+    },
+    {
+      "id": "c1",
+      "type": "choice",
+      "label": "¿Consideras que la explicación brindada por AND fue entendible?",
+      "required": true,
+      "options": [
+        "Sí, totalmente",
+        "En gran parte",
+        "Parcialmente",
+        "No"
+      ],
+      "section": "Parte 2. Comprensión de la explicación dada por AND"
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "label": "¿Por qué? Cuéntanos qué te ayudó a entender o qué te generó confusión.",
+      "required": false
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "label": "¿Qué parte del contenido te resultó más difícil de seguir?",
+      "required": false
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "label": "¿Qué ejemplo, demostración o material te ayudó más a comprender el proyecto?",
+      "required": false
+    },
+    {
+      "id": "e1",
+      "type": "scale",
+      "label": "¿Qué tan claro fue el objetivo de la capacitación al inicio?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto",
+      "section": "Parte 3. Evaluación de la capacitación",
+      "sectionNote": "Califica cada afirmación de 1 (muy bajo) a 5 (muy alto), salvo que se indique otra cosa."
+    },
+    {
+      "id": "e2",
+      "type": "scale",
+      "label": "¿Qué tan completa fue la explicación del alcance del proyecto?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e3",
+      "type": "scale",
+      "label": "¿Qué tan claros fueron los roles y responsabilidades presentados?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e4",
+      "type": "scale",
+      "label": "¿Qué tan comprensible fue el proceso de control de cambios explicado?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e5",
+      "type": "scale",
+      "label": "¿Qué tan claro fue el proceso de gestión de riesgos y escalamiento?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e6",
+      "type": "scale",
+      "label": "¿Qué tan útiles fueron el cronograma y los hitos presentados para entender el avance?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e7",
+      "type": "scale",
+      "label": "¿Qué tan claros fueron los canales y herramientas de comunicación y reporte?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e8",
+      "type": "scale",
+      "label": "¿Qué tan bien se explicaron los criterios de aceptación y las pruebas de las entregas?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e9",
+      "type": "scale",
+      "label": "¿Qué tan útiles fueron los ejemplos o demostraciones prácticas?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e10",
+      "type": "scale",
+      "label": "¿Qué tan bien resolvió AND las preguntas y dudas del grupo?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e11",
+      "type": "scale",
+      "label": "¿Qué tan adecuado fue el nivel técnico de la explicación para tu perfil?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e12",
+      "type": "scale",
+      "label": "¿Qué tan suficiente fue el tiempo asignado para cubrir los temas?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e13",
+      "type": "scale",
+      "label": "¿Qué tan útiles fueron los materiales de apoyo entregados (presentaciones, guías, documentos)?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e14",
+      "type": "scale",
+      "label": "¿Qué tan fácil te resultará aplicar lo aprendido en tu trabajo diario?",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Muy bajo",
+      "maxLabel": "Muy alto"
+    },
+    {
+      "id": "e15",
+      "type": "scale",
+      "label": "Después de la capacitación, ¿qué tanto comprendes tu rol y lo que se espera de ti en el proyecto? (1 = nada, 5 = totalmente)",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Nada",
+      "maxLabel": "Totalmente"
+    },
+    {
+      "id": "a1",
+      "type": "scale",
+      "label": "Los objetivos de la capacitación fueron claros",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Totalmente en desacuerdo",
+      "maxLabel": "Totalmente de acuerdo",
+      "section": "Parte 4. Evaluación de la capacitación",
+      "sectionNote": "Indica tu nivel de acuerdo: 1 = Totalmente en desacuerdo, 2 = En desacuerdo, 3 = Neutral, 4 = De acuerdo, 5 = Totalmente de acuerdo."
+    },
+    {
+      "id": "a2",
+      "type": "scale",
+      "label": "El contenido fue relevante para mi rol",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Totalmente en desacuerdo",
+      "maxLabel": "Totalmente de acuerdo"
+    },
+    {
+      "id": "a3",
+      "type": "scale",
+      "label": "La duración fue adecuada",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Totalmente en desacuerdo",
+      "maxLabel": "Totalmente de acuerdo"
+    },
+    {
+      "id": "a4",
+      "type": "scale",
+      "label": "Los materiales de apoyo fueron útiles",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Totalmente en desacuerdo",
+      "maxLabel": "Totalmente de acuerdo"
+    },
+    {
+      "id": "a5",
+      "type": "scale",
+      "label": "El ritmo de la sesión fue adecuado",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Totalmente en desacuerdo",
+      "maxLabel": "Totalmente de acuerdo"
+    },
+    {
+      "id": "a6",
+      "type": "scale",
+      "label": "Los ejemplos y casos reales me ayudaron a comprender",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Totalmente en desacuerdo",
+      "maxLabel": "Totalmente de acuerdo"
+    },
+    {
+      "id": "a7",
+      "type": "scale",
+      "label": "Pude resolver dudas durante la sesión",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Totalmente en desacuerdo",
+      "maxLabel": "Totalmente de acuerdo"
+    },
+    {
+      "id": "a8",
+      "type": "scale",
+      "label": "Aplicaré lo aprendido en mis actividades diarias",
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": "Totalmente en desacuerdo",
+      "maxLabel": "Totalmente de acuerdo"
+    },
+    {
+      "id": "o1",
+      "type": "text",
+      "label": "¿Qué fue lo más valioso de la capacitación?",
+      "required": false,
+      "section": "Preguntas abiertas"
+    },
+    {
+      "id": "o2",
+      "type": "text",
+      "label": "¿Qué mejorarías para una próxima sesión?",
+      "required": false
+    },
+    {
+      "id": "o3",
+      "type": "text",
+      "label": "¿Qué tema te gustaría profundizar?",
+      "required": false
+    },
+    {
+      "id": "o4",
+      "type": "choice",
+      "label": "¿Recomendarías esta capacitación a otros integrantes del equipo?",
+      "required": true,
+      "options": [
+        "Sí",
+        "No",
+        "Tal vez"
+      ]
+    },
+    {
+      "id": "o4b",
+      "type": "text",
+      "label": "¿Por qué?",
+      "required": false
+    },
+    {
+      "id": "fin",
+      "type": "text",
+      "label": "Si quieres agregar algo más, escríbelo aquí.",
+      "required": false,
+      "section": "Comentarios finales"
+    }
   ]
 }

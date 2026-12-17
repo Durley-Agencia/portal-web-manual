@@ -1,19 +1,21 @@
 /**
- * eval-flow.js · Orquestador: registro → fin del examen → feedback del examen → "Evalúanos" → fin.
+ * eval-flow.js · registro → fin del examen → «Evalúanos» (otra pestaña) → listo.
+ * El examen NO se envía al terminar: viaja a la página de evaluación, que manda examen y evaluación juntos.
  *
- * Se integra con quiz.js solo mediante tres hooks sobre window.ANDEval:
- *   beforeStart(cb)        al pulsar "Comenzar la evaluación": pide registro y luego llama cb
+ * Se integra con los motores de examen mediante window.ANDEval:
+ *   beforeStart(cb)        pide registro y luego llama cb
  *   onAttemptStart()       al iniciar cada intento (también "Repetir test"): crea un attemptId nuevo
  *   onExamFinished(result) al mostrar el resultado: {nota,total,porcentaje,aprobado,respuestas[]}
+ *   report(...)            lo mismo en una sola llamada, para los sitios con registro.js
  */
 import { EVAL_CONFIG, IS_DEV } from './eval-config.js';
-import { validateEmail, newUuid, submit, flushQueue } from './eval-api.js';
+import { validateEmail, newUuid, flushQueue } from './eval-api.js';
 import * as ui from './eval-ui.js';
 
 const { h } = ui;
 const KEY_USER = 'and_eval_user_v1';
 const KEY_FLOW = 'and_eval_flow_v1';
-const PENDING_STAGES = ['finished', 'exam-sent', 'fb-exam-done']; // el usuario aún debe completar el flujo
+const PENDING_STAGES = ['finished']; // falta la evaluación: el resultado aún no se ha enviado
 
 /* ---------------- Almacenamiento (sessionStorage con respaldo en memoria) ---------------- */
 const mem = {};
@@ -28,7 +30,6 @@ function writeStore(key, value) {
 /* ---------------- Estado ---------------- */
 let user = readStore(KEY_USER);  // { nombre, correo } — fijo una vez iniciado el examen
 let flow = null;                 // { attemptId, stage, payload, mailPending }
-let running = false;
 
 function setStage(stage, extra = {}) {
   flow = { ...flow, ...extra, stage };
@@ -45,160 +46,66 @@ function syncUnloadGuard() {
   guarded = need;
 }
 
-/* ---------------- Configs dinámicas ---------------- */
-const configCache = {};
-async function loadConfig(name) {
-  if (!configCache[name]) {
-    configCache[name] = fetch(new URL(name, import.meta.url), { cache: 'no-cache' })
-      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .catch((err) => { console.error(`[eval] No se pudo cargar ${name}:`, err); return null; });
-  }
-  return configCache[name];
-}
-const FALLBACK_AND = {
-  title: 'Ahora evalúanos a nosotros',
-  questions: [{ id: 'q1', type: 'scale', style: 'stars', label: '¿Cómo calificas en general esta capacitación?', required: true, min: 1, max: 5 }]
-};
-
-/** La API no guarda estado: cada envío lleva la identidad del intento. */
+/** Identidad del intento; la página de evaluación la devuelve al servidor junto con el resultado. */
 function identity() {
   return { manualId: EVAL_CONFIG.MANUAL_ID, attemptId: flow.attemptId, nombre: flow.payload.nombre, correo: flow.payload.correo };
 }
 
-function friendly(res) {
-  if (res.network) return 'No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.';
-  return res.message || 'No pudimos completar el envío. Inténtalo de nuevo.';
-}
-
 /* ---------------- Registro ---------------- */
-function askRegistration({ cancellable, initial }) {
+function askRegistration() {
   return new Promise((resolve) => {
     const form = ui.renderRegistration({
-      initial,
+      initial: {},
       validateEmail,
-      intro: cancellable ? undefined : 'El servicio no aceptó el correo registrado. Corrígelo para poder enviar tu resultado.',
       onSubmit: async (values) => { user = values; writeStore(KEY_USER, user); ui.hideModal(); resolve(values); return { ok: true }; },
-      onCancel: cancellable ? () => { ui.hideModal(); resolve(null); } : null
+      onCancel: () => { ui.hideModal(); resolve(null); }
     });
-    ui.showModal({
-      title: cancellable ? 'Regístrate para comenzar' : 'Corrige tu correo',
-      content: form, dismissible: cancellable, onDismiss: () => resolve(null)
-    });
+    ui.showModal({ title: 'Regístrate para comenzar', content: form, dismissible: true, onDismiss: () => resolve(null) });
   });
 }
 
-/* ---------------- Pasos del flujo ---------------- */
-async function stepSendExam() {
-  for (;;) {
-    ui.showModal({ title: 'Enviando tu resultado', content: ui.statusView('Estamos guardando tu resultado y enviándolo por correo…') });
-    const res = await submit('submitExam', flow.payload);
-    if (res.ok) { setStage('exam-sent'); return; }
-
-    const emailProblem = res.code === 'INVALID_EMAIL' || res.code === 'DOMAIN_NOT_ALLOWED';
-    const choice = await ui.errorChoice({
-      title: res.network ? 'Sin conexión' : 'No pudimos enviar tu resultado',
-      message: emailProblem ? res.message : friendly(res) + (res.network ? ' Tu resultado quedó guardado en este dispositivo y se reenviará al volver a abrir.' : ''),
-      choices: [{ label: 'Reintentar', value: 'retry' }, ...(emailProblem ? [{ label: 'Corregir mi correo', value: 'fix' }] : [])]
-    });
-    if (choice === 'fix') {
-      const v = await askRegistration({ cancellable: false, initial: user || {} });
-      flow.payload = { ...flow.payload, nombre: v.nombre, correo: v.correo };
-      writeStore(KEY_FLOW, flow);
-    }
-  }
+/* ---------------- Evaluación obligatoria ---------------- */
+function feedbackBase() {
+  return EVAL_CONFIG.FEEDBACK_URL || new URL('/evaluanos/', EVAL_CONFIG.API_URL || location.href).href;
 }
 
-async function stepExamFeedback() {
-  const cfg = (await loadConfig('feedback-exam.config.json')) || { title: 'Evaluación del examen', questions: [] };
-  const questions = cfg.questions || [];
+/* Los datos van en el fragmento (#), que no llega al servidor ni a sus registros. */
+function feedbackUrl() {
+  const p = flow.payload;
+  const json = JSON.stringify({ m: p.manualId, a: p.attemptId, n: p.nombre, c: p.correo,
+    x: { nota: p.nota, total: p.total, porcentaje: p.porcentaje, aprobado: p.aprobado, respuestas: p.respuestas } });
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return `${feedbackBase()}#d=${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+}
 
-  if (!questions.length) {
-    // TODO: preguntas de feedback del examen pendientes de definir (frontend-module/feedback-exam.config.json).
-    if (IS_DEV) {
-      console.warn('[eval] Preguntas de feedback pendientes de definir (feedback-exam.config.json está vacío).');
-      ui.toast('Preguntas de feedback pendientes de definir', { type: 'warn' });
-    }
-    setStage('fb-exam-done'); // sin preguntas no hay nada que enviar
-    return;
-  }
-
-  await new Promise((resolve) => {
-    const form = ui.renderQuestionnaire({
-      config: cfg,
-      submitLabel: 'Enviar evaluación del examen',
-      onSubmit: async (respuestas) => {
-        const res = await submit('submitExamFeedback', { ...identity(), respuestas });
-        if (!res.ok) return { ok: false, message: friendly(res) };
-        setStage('fb-exam-done');
-        resolve();
-        return { ok: true };
-      }
-    });
-    ui.showModal({ title: cfg.title || 'Evaluación del examen', content: form });
+/* Ventana que no se puede cerrar. rel="opener" permite que la página de evaluación avise cuando ya envió. */
+function requireFeedback() {
+  const cta = h('a', { class: 'btn btn-primary eval-cta', href: feedbackUrl(), target: '_blank', rel: 'opener', text: 'Ahora evalúanos a nosotros' });
+  ui.showModal({
+    title: 'Falta un paso para finalizar',
+    content: h('div', {},
+      h('p', { class: 'eval-lead', role: 'status', text: 'Tu resultado todavía no se ha enviado. Completa la evaluación y pulsa «Finalizar»: se enviarán los dos juntos.' }),
+      h('p', { class: 'eval-hint', text: 'Se abre en una pestaña nueva. No cierres esta hasta terminar.' }),
+      h('div', { class: 'eval-actions' }, cta)),
+    focus: cta
   });
 }
 
-async function stepNotice() {
-  const msg = `Tu resultado fue enviado a ${user.correo} y a Capacitaciones. ¡Ahora cuéntanos cómo lo hicimos!`;
-  ui.toast(msg, { type: 'success', duration: 9000 });
-  await new Promise((resolve) => {
-    const cta = h('button', { type: 'button', class: 'btn btn-primary eval-cta', text: 'Ahora evalúanos a nosotros', onclick: resolve });
-    ui.showModal({
-      title: '¡Resultado enviado!',
-      content: h('div', {}, h('p', { class: 'eval-lead', role: 'status', text: msg }), h('div', { class: 'eval-actions' }, cta)),
-      focus: cta
-    });
-  });
-}
-
-async function stepAndFeedback() {
-  const cfg = (await loadConfig('feedback-and.config.json')) || FALLBACK_AND;
-  await new Promise((resolve) => {
-    const form = ui.renderQuestionnaire({
-      config: cfg,
-      submitLabel: 'Enviar mi evaluación',
-      onSubmit: async (respuestas) => {
-        const res = await submit('submitAndFeedback', { ...identity(), respuestas });
-        if (!res.ok) return { ok: false, message: friendly(res) };
-        resolve();
-        return { ok: true };
-      }
-    });
-    ui.showModal({ title: cfg.title || 'Ahora evalúanos a nosotros', content: form });
-  });
-}
-
-function finish() {
+window.addEventListener('message', (event) => {
+  if (event.origin !== new URL(feedbackBase()).origin) return;
+  if (event.data?.type !== 'and-eval-done' || flow?.stage !== 'finished' || event.data.attemptId !== flow.attemptId) return;
+  setStage('done');
   writeStore(KEY_FLOW, null);
-  flow = { ...flow, stage: 'and-done' };
-  syncUnloadGuard();
   ui.hideModal();
-  ui.toast('¡Gracias por evaluarnos! Tu opinión nos ayuda a mejorar.', { type: 'success' });
-  const heading = document.querySelector('#quiz-result h2');
-  if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
-}
-
-async function runFlow() {
-  if (running) return;
-  running = true;
-  try {
-    if (flow.stage === 'finished') await stepSendExam();
-    if (flow.stage === 'exam-sent') await stepExamFeedback();
-    if (flow.stage === 'fb-exam-done') { await stepNotice(); await stepAndFeedback(); }
-    finish();
-  } catch (err) {
-    console.error('[eval] Error en el flujo:', err);
-    ui.hideModal();
-    ui.toast('Ocurrió un error inesperado. Recarga la página para continuar.', { type: 'error' });
-  } finally {
-    running = false;
-  }
-}
+  ui.toast('¡Listo! Tu resultado y tu evaluación fueron enviados.', { type: 'success', duration: 9000 });
+});
 
 /* ---------------- Hooks públicos para quiz.js ---------------- */
 async function beforeStart(startCb) {
   if (!user) {
-    const v = await askRegistration({ cancellable: true, initial: {} });
+    const v = await askRegistration();
     if (!v) return;            // canceló: el examen no inicia
   }
   startCb();
@@ -226,7 +133,7 @@ function onExamFinished(result) {
     fechaHora: new Date().toISOString()
   };
   setStage('finished', { payload });
-  runFlow();
+  requireFeedback();
 }
 
 /* Sitios con registro.js: entregan el resultado ya calculado en una sola llamada. items = [pregunta, respuesta, correcta, ¿acertó?] */
@@ -267,7 +174,7 @@ window.ANDEval = { beforeStart, onAttemptStart, onExamFinished, report };
   if (saved && PENDING_STAGES.includes(saved.stage) && saved.payload && user) {
     flow = saved;
     syncUnloadGuard();
-    runFlow();
+    requireFeedback();
   } else if (saved) {
     writeStore(KEY_FLOW, null); // examen sin terminar: se descarta (el progreso del examen no se conserva)
   }

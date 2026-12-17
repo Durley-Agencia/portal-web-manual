@@ -240,7 +240,7 @@ export function renderQuestionnaire({ config, submitLabel, onSubmit }) {
       read = () => { const c = inputs.find((i) => i.checked); return c ? Number(c.value) : null; };
       markBad = (bad) => inputs[0].setAttribute('aria-invalid', bad ? 'true' : 'false');
     } else if (q.type === 'text') {
-      const ta = h('textarea', { id: `evq-${q.id}-ta`, rows: 4, maxlength: 1000, placeholder: q.placeholder || '', 'aria-labelledby': legendId, 'aria-describedby': errId });
+      const ta = h('textarea', { id: `evq-${q.id}-ta`, rows: q.rows || 4, maxlength: 1000, placeholder: q.placeholder || '', 'aria-labelledby': legendId, 'aria-describedby': errId });
       control = ta;
       read = () => ta.value.trim() || null;
       markBad = (bad) => ta.setAttribute('aria-invalid', bad ? 'true' : 'false');
@@ -264,7 +264,12 @@ export function renderQuestionnaire({ config, submitLabel, onSubmit }) {
     }
 
     getters.push({ q, required, read, err, markBad, focusEl: () => control.querySelector('input,textarea') || control });
-    return h('fieldset', { class: 'eval-q', 'aria-describedby': errId }, legend, control, err);
+    const field = h('fieldset', { class: 'eval-q', 'aria-describedby': errId }, legend, control, err);
+    const clear = () => { if (read() !== null) { clearErr(err); markBad(false); } };
+    field.addEventListener('change', clear);
+    field.addEventListener('input', clear);
+    if (!q.section) return field;
+    return h('div', {}, h('h3', { class: 'eval-section', text: q.section }), q.sectionNote ? h('p', { class: 'eval-hint', text: q.sectionNote }) : null, field);
   });
 
   const formError = h('p', { class: 'eval-error-box', role: 'alert', hidden: true });
