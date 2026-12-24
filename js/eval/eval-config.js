@@ -17,7 +17,7 @@ export const EVAL_CONFIG = {
   MANUAL_ID: 'portal-web-manual',
 
   // Dominio corporativo. Coincidencia exacta (la API lo valida igual, en server/lib/config.js).
-  ALLOWED_EMAIL_DOMAINS: ['fna.gov.co']
+  ALLOWED_EMAIL_DOMAINS: ['fna.gov.co', 'agencianacionaldigital.com.co']
 };
 
 // Siempre rechazados (espejo de Config.gs; la validación del servidor es la que manda).
